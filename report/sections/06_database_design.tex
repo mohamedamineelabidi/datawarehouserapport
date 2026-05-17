@@ -1,0 +1,106 @@
+\chapter{Database Design}
+\label{ch:db}
+
+The schema is defined in nine numbered SQL migration files under \texttt{sql/}. They are
+idempotent (\texttt{CREATE TABLE IF NOT EXISTS}, \texttt{ON CONFLICT DO NOTHING}) so that the
+project can be set up from scratch by replaying them in order.
+
+\section{Logical Groups}
+
+\begin{table}[H]
+\centering
+\caption{Logical groups of tables in the schema.}
+\label{tab:dbgroups}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Group} & \textbf{Tables} & \textbf{Purpose} \\
+\midrule
+Sources \& ingestion log & \texttt{sources}, \texttt{scraping\_logs} & Source registry and per-run technical log. \\
+Bronze                   & \texttt{raw\_job\_offers} & Immutable raw ingestion. \\
+Silver                   & \texttt{job\_offers} & Validated, normalized offers. \\
+Gold                     & \texttt{dw\_job\_offers} & Embeddings, seniority, tech stack, demand score. \\
+Identity \& profile      & \texttt{users}, \texttt{candidate\_profiles}, \texttt{cv\_documents} & Authentication and candidate domain. \\
+Product features         & \texttt{saved\_jobs}, \texttt{applications} & Save / track per candidate. \\
+AI feedback              & \texttt{recommendation\_history} & Every recommendation event logged. \\
+Observability            & \texttt{pipeline\_runs} & Per-stage, per-DAG-run telemetry. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Entity-Relationship Diagram}
+
+\placeholderfig{erd}{Entity-Relationship Diagram of the operational schema, showing the Bronze/Silver/Gold tables, the candidate domain (users, profiles, CVs), product features (saved jobs), recommendation history, and pipeline observability.}{fig:erd}
+
+The ERD in Figure~\ref{fig:erd} shows the relationships among the tables. The Bronze, Silver
+and Gold tiers form a directed chain; the candidate domain is connected to the Gold layer
+through \texttt{recommendation\_history}; and \texttt{pipeline\_runs} is intentionally isolated
+to act as an append-only observability log.
+
+\placeholderfig{supabase-tables}{Supabase Studio view of the project tables: a screenshot showing the list of tables, columns, and indexes (including the HNSW index on \texttt{dw\_job\_offers.embedding}).}{fig:supabase}
+
+The screenshot in Figure~\ref{fig:supabase} illustrates the physical layout of the schema in
+Supabase Studio, including the indexes that support the analytical queries.
+
+\section{Materialized Views and RPC Functions}
+
+Five materialized views encapsulate the most-queried analytical aggregates and are refreshed
+by \texttt{refresh\_all\_analytics\_views()} at the end of each Airflow run.
+
+\begin{table}[H]
+\centering
+\caption{Analytical materialized views.}
+\label{tab:mv}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{View} & \textbf{Purpose} \\
+\midrule
+\texttt{mv\_offers\_by\_skill}    & Volume of offers per skill, per week. \\
+\texttt{mv\_salary\_by\_role}     & Salary ranges per normalized title and contract type. \\
+\texttt{mv\_offers\_by\_location} & Volume per city / region. \\
+\texttt{mv\_market\_trends}       & Volume over time per source. \\
+\texttt{mv\_top\_companies}       & Most active hiring companies. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two RPC functions implement vector search \emph{inside} the database:
+
+\begin{itemize}
+  \item \texttt{match\_job\_offers(query\_embedding, match\_threshold, match\_count, filter\_contract, filter\_location)} --- used by the recommendation flow.
+  \item \texttt{semantic\_search\_jobs(\ldots)} --- used by \texttt{/api/v1/search}.
+\end{itemize}
+
+Performing similarity ranking in SQL avoids transferring vectors out of the database, which is
+both faster and cheaper from an egress standpoint.
+
+\section{Indexing Strategy}
+
+\begin{table}[H]
+\centering
+\caption{Indexing strategy across the schema.}
+\label{tab:indexes}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Index} & \textbf{Type} & \textbf{Rationale} \\
+\midrule
+\texttt{idx\_raw\_offers\_unprocessed}    & Partial B-tree   & Cheap incremental Silver scans. \\
+\texttt{idx\_job\_offers\_source}         & B-tree           & Common filter (source). \\
+\texttt{idx\_job\_offers\_contract}       & B-tree           & Common filter (contract type). \\
+\texttt{idx\_job\_offers\_location}       & GIN (tsvector)   & Multilingual location text search. \\
+\texttt{idx\_job\_offers\_skills}         & GIN (text[])     & Array-overlap queries. \\
+\texttt{idx\_dw\_offers\_embedding}       & HNSW (cosine)    & Sub-second ANN on 384-d vectors. \\
+\texttt{idx\_dw\_offers\_seniority}       & B-tree           & Gold filter. \\
+\texttt{idx\_recommendations\_candidate}  & B-tree           & Per-candidate retrieval. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Row-Level Security}
+
+Every table has Row Level Security enabled with an explicit \texttt{service\_role} policy. The
+backend connects with the Supabase service key and thereby bypasses RLS. Public-facing access
+to the database is intentionally not opened --- all reads and writes go through the FastAPI
+layer (see ADR-005 in Chapter~\ref{ch:adr}).

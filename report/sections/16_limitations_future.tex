@@ -1,0 +1,56 @@
+\chapter{Limitations and Future Improvements}
+\label{ch:future}
+
+\section{Limitations}
+
+The following limitations are visible in the repository and acknowledged honestly.
+
+\begin{table}[H]
+\centering
+\caption{Known limitations of the current iteration.}
+\label{tab:limits}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Area} & \textbf{Limitation} \\
+\midrule
+Sources           & LinkedIn and Welcome to the Jungle spiders not implemented; Indeed best-effort. Coverage currently API-dominant (Adzuna $\approx$ 72\%). \\
+Salary fields     & \texttt{salary\_min}/\texttt{salary\_max} sparse; KPIs qualified with \texttt{Salary Coverage \%}. \\
+CV storage        & CV files on local disk; Supabase Storage / S3 migration in backlog. \\
+Authentication    & No token-refresh endpoint; no JWT re-validation on hydration. \\
+Admin UI          & Pages exist but not wired to live data. \\
+Skill extraction  & Pattern + NER over a finite canonical list; no learned extractor yet. \\
+Scoring weights   & Static (0.5 / 0.3 / 0.1 / 0.1); feedback logged but no learning loop. \\
+Tests             & No dedicated auth test suite. \\
+Power BI          & Pages 2 (Skills \& Seniority) and 4 (Pipeline \& Data Quality) not yet built. \\
+Supabase free tier & Egress \& quiescence limits, mitigated as detailed in Chapter~\ref{ch:quota}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Future Improvements}
+
+In priority order:
+
+\begin{enumerate}
+  \item \textbf{Authentication hardening.} Add \texttt{/api/v1/auth/refresh}, validate the JWT
+        on app start through \texttt{/auth/me}, rotate signing keys, add an auth test suite.
+  \item \textbf{CV storage hardening.} Move CV uploads to Supabase Storage / S3 with signed URLs.
+  \item \textbf{Stronger ingestion coverage.} Implement the Welcome to the Jungle spider;
+        reinforce Indeed/LinkedIn best-effort spiders; add additional EU APIs.
+  \item \textbf{Continuous integration.} GitHub Actions running Ruff + Pytest on every push.
+  \item \textbf{Production caching strategy.} Per-route cache headers, ETags, CDN for static
+        frontend assets.
+  \item \textbf{Improved orchestration observability.} Email/Slack alerts on Airflow failure,
+        a Power BI page dedicated to pipeline health.
+  \item \textbf{Better data quality.} Expand \texttt{quality\_checks.py} with per-field
+        expectations and a row-level rejection table.
+  \item \textbf{Advanced ranking model.} A learning-to-rank model trained on
+        \texttt{recommendation\_history.action} to dynamically re-weight signals per candidate.
+  \item \textbf{Realtime feedback.} Live CV parsing status via Supabase Realtime or polling.
+  \item \textbf{Complete the BI semantic model.} Build Power BI pages 2--4, add drillthrough,
+        publish the dataset.
+  \item \textbf{Dockerized production deployment} with HTTPS reverse proxy, environment-specific
+        secrets, and automated database backups via a separate DAG.
+  \item \textbf{Internationalization} of the frontend with an explicit i18n layer.
+\end{enumerate}

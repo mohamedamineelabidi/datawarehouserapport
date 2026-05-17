@@ -1,0 +1,39 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Landing page of the Job Intelligent web application, showing the candidate-facing entry point.}}{2}{figure.caption.5}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Global architecture of Job Intelligent: ingestion sources, ETL orchestration with Airflow, Supabase/PostgreSQL with pgvector, FastAPI backend, React SPA, Redis cache, and the analytical path feeding Power BI.}}{6}{figure.caption.7}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Component-level view: routers depend on services, services depend on repositories, repositories on Supabase. The AI services module is imported by services. ETL writes to Bronze/Silver/Gold; backend reads from Silver/Gold and the materialized views.}}{8}{figure.caption.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Bronze, Silver, Gold medallion architecture: raw immutable ingestion (Bronze), validated and normalized offers (Silver), enriched and embedded analytical layer (Gold), and the materialized views consumed by Power BI.}}{9}{figure.caption.10}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Entity-Relationship Diagram of the operational schema, showing the Bronze/Silver/Gold tables, the candidate domain (users, profiles, CVs), product features (saved jobs), recommendation history, and pipeline observability.}}{13}{figure.caption.13}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Supabase Studio view of the project tables: a screenshot showing the list of tables, columns, and indexes (including the HNSW index on \texttt {dw\_job\_offers.embedding}).}}{13}{figure.caption.14}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Auto-generated OpenAPI documentation served by FastAPI at \texttt {/docs}, showing the versioned \texttt {/api/v1} surface.}}{18}{figure.caption.19}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Candidate Dashboard with KPI cards (animated counters) summarising profile coverage, saved jobs, and recommendations.}}{20}{figure.caption.21}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Job Search page with debounced search, filter panel (contract, location, seniority), and paginated job cards.}}{20}{figure.caption.22}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Personalized recommendations page: a ranked list of offers with a circular match-score, the matched and missing skills, and a per-card score breakdown.}}{21}{figure.caption.23}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Anatomy of a recommendation card: circular match score, matched skills (green badges), missing skills (amber badges), and the numerical score breakdown.}}{23}{figure.caption.25}%
+\contentsline {figure}{\numberline {8.2}{\ignorespaces Skill-gap page: ranked list of skills the candidate is missing from offers similar to their profile, with priority badges and a coverage score.}}{24}{figure.caption.26}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {9.1}{\ignorespaces Airflow UI showing the \texttt {job\_etl\_dag} graph view with the stages: \texttt {fetch} $\rightarrow $ \texttt {ingest} $\rightarrow $ \texttt {transform} $\rightarrow $ \texttt {enrich} $\rightarrow $ \texttt {refresh\_views} $\rightarrow $ \texttt {summary}.}}{26}{figure.caption.28}%
+\contentsline {figure}{\numberline {9.2}{\ignorespaces Sample plot from the \texttt {pipeline\_runs} table: per-stage duration and row count over the last week, illustrating that every Airflow run is fully traceable end-to-end.}}{28}{figure.caption.29}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Star schema for the BI semantic model: dimensions (\texttt {dim\_date}, \texttt {dim\_source}, \texttt {dim\_contract}, \texttt {dim\_company}, \texttt {dim\_location}, \texttt {dim\_role}, \texttt {dim\_skill}) surrounding the fact tables (\texttt {fact\_job\_offers}, \texttt {fact\_skill\_demand}, \texttt {fact\_recommendation\_events}, \texttt {fact\_pipeline\_runs}).}}{29}{figure.caption.30}%
+\contentsline {figure}{\numberline {10.2}{\ignorespaces Power BI Page 1 --- AI \& Data Job Market Overview: KPI cards, source-mix donut, daily trend by source, most in-demand skills.}}{31}{figure.caption.33}%
+\contentsline {figure}{\numberline {10.3}{\ignorespaces Power BI Page 3 --- Salary Analysis: salary coverage card, salary range by role, salary vs volume by contract, and a matrix of average max salary per role and contract type.}}{32}{figure.caption.34}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {11.1}{\ignorespaces Output of \texttt {docker compose ps} on a freshly started stack, showing FastAPI, Vite, Airflow, Redis and the local Supabase services.}}{34}{figure.caption.37}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {12.1}{\ignorespaces Two-path deployment: the operational path (frontend $\rightarrow $ backend $\rightarrow $ Supabase) is kept strictly separate from the analytical path (Gold $\rightarrow $ local PostgreSQL / CSV $\rightarrow $ Power BI).}}{36}{figure.caption.38}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {14.1}{\ignorespaces Top-level layout of the repository, showing the explicit module boundaries (\texttt {api/}, \texttt {ai\_services/}, \texttt {etl/}, \texttt {ingestion/}, \texttt {airflow/}, \texttt {frontend/}, \texttt {powerbi/}, \texttt {sql/}, \texttt {scripts/}, \texttt {tests/}, \texttt {docs/}).}}{42}{figure.caption.39}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

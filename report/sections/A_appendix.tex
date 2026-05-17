@@ -1,0 +1,160 @@
+\chapter{Repository Evidence}
+\label{app:repo}
+
+The following files and folders were inspected to produce this report. They are the primary
+evidence base for every claim made.
+
+\section*{Documentation}
+\begin{itemize}
+  \item \texttt{docs/ARCHITECTURE.md}
+  \item \texttt{docs/backend.md}, \texttt{docs/frontend.md}
+  \item \texttt{docs/data-platform.md}, \texttt{docs/ai-system.md}
+  \item \texttt{docs/PROJECT\_BACKLOG.md}
+  \item \texttt{docs/platform-e2e-presentation.md}
+  \item \texttt{README.md}
+\end{itemize}
+
+\section*{Database Schema}
+\begin{itemize}
+  \item \texttt{sql/001\_schema.sql}
+  \item \texttt{sql/002\_functions.sql}
+  \item \texttt{sql/003\_materialized\_views.sql}
+  \item \texttt{sql/004\_candidate\_and\_product.sql}
+  \item \texttt{sql/005\_candidate\_functions.sql}
+  \item \texttt{sql/006\_pipeline\_monitoring.sql}
+  \item \texttt{sql/007\_gold\_schema\_update.sql}
+  \item \texttt{sql/007\_recommendation\_history.sql}
+  \item \texttt{sql/008\_schema\_fixes.sql}
+  \item \texttt{sql/009\_local\_dev\_post\_restore.sql}
+\end{itemize}
+
+\section*{ETL and Data Platform}
+\begin{itemize}
+  \item \texttt{etl/ingest.py}, \texttt{etl/transform.py}, \texttt{etl/enrich.py}
+  \item \texttt{etl/embeddings.py}, \texttt{etl/nlp.py}, \texttt{etl/dedup.py}
+  \item \texttt{etl/validation.py}, \texttt{etl/skill\_normalization.py}
+  \item \texttt{etl/quality\_checks.py}, \texttt{etl/taxonomy.py}, \texttt{etl/monitoring.py}
+  \item \texttt{etl/skills\_canonical.json}
+  \item \texttt{airflow/dags/job\_etl\_dag.py}
+\end{itemize}
+
+\section*{Ingestion Sources}
+\begin{itemize}
+  \item \texttt{ingestion/api\_clients/} --- Adzuna, JSearch, France Travail clients.
+  \item \texttt{scrapers/job\_scrapers/spiders/} --- Rekrute, Emploi.ma spiders.
+\end{itemize}
+
+\section*{AI Services}
+\begin{itemize}
+  \item \texttt{ai\_services/embeddings/}
+  \item \texttt{ai\_services/matching/scorer.py}, \texttt{explainer.py}, \texttt{skill\_gap.py}
+  \item \texttt{ai\_services/cv\_parser/}
+\end{itemize}
+
+\section*{Backend}
+\begin{itemize}
+  \item \texttt{api/routers/}, \texttt{api/services/}, \texttt{api/repositories/}
+  \item \texttt{api/core/config.py}, \texttt{api/core/security.py}, \texttt{api/core/exceptions.py}
+\end{itemize}
+
+\section*{Frontend}
+\begin{itemize}
+  \item \texttt{frontend/src/pages/}, \texttt{frontend/src/components/}
+  \item \texttt{frontend/src/hooks/}, \texttt{frontend/src/stores/}
+  \item \texttt{frontend/src/services/api-client.ts}
+  \item \texttt{frontend/src/types/index.ts}
+\end{itemize}
+
+\section*{Analytics / Power BI}
+\begin{itemize}
+  \item \texttt{powerbi/star\_schema.md}
+  \item \texttt{powerbi/dax\_measures.md}
+  \item \texttt{powerbi/dashboard\_specs.md}
+  \item \texttt{powerbi/export\_to\_csv.py}
+\end{itemize}
+
+\section*{Operations}
+\begin{itemize}
+  \item \texttt{docker-compose.yml}
+  \item \texttt{Dockerfile}, \texttt{Dockerfile.airflow}
+  \item \texttt{scripts/apply\_sql\_to\_supabase.ps1}
+  \item \texttt{scripts/migrate\_supabase\_to\_local.ps1}
+\end{itemize}
+
+\chapter{How to Compile and Add Figures}
+\label{app:howto}
+
+\section*{Compilation}
+
+From the \texttt{report/} directory:
+
+\begin{lstlisting}[language=bash]
+pdflatex main.tex
+bibtex   main
+pdflatex main.tex
+pdflatex main.tex
+\end{lstlisting}
+
+Or with \texttt{latexmk}:
+
+\begin{lstlisting}[language=bash]
+latexmk -pdf main.tex
+\end{lstlisting}
+
+\section*{Adding Screenshots}
+
+All figures use the helper command \texttt{\textbackslash placeholderfig\{name\}\{caption\}\{label\}}.
+To replace a placeholder with a real screenshot:
+
+\begin{enumerate}
+  \item Save your image as \texttt{report/figures/<name>.png} (or \texttt{.jpg}, \texttt{.pdf}).
+        Use the exact filename from the placeholder argument.
+  \item Open the section file, find the line
+        \texttt{\textbackslash placeholderfig\{name\}\{...\}\{...\}}.
+  \item Replace it with a normal figure block, for example:
+\end{enumerate}
+
+\begin{lstlisting}[language=tex]
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{name}
+  \caption{Your caption.}
+  \label{fig:yourlabel}
+\end{figure}
+\end{lstlisting}
+
+\section*{Suggested Screenshot Inventory}
+
+\begin{table}[H]
+\centering
+\caption{Filenames expected in \texttt{report/figures/}.}
+\label{tab:filenames}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{File} & \textbf{Content} \\
+\midrule
+\texttt{cover.png}              & Cover image (landing page or architecture). \\
+\texttt{landing-page.png}       & Public landing page of the SPA. \\
+\texttt{global-architecture.png}& End-to-end architecture diagram. \\
+\texttt{component-diagram.png}  & Backend/AI component view. \\
+\texttt{medallion-architecture.png} & Bronze/Silver/Gold flow. \\
+\texttt{erd.png}                & Entity-Relationship Diagram. \\
+\texttt{supabase-tables.png}    & Supabase Studio tables view. \\
+\texttt{api-swagger.png}        & OpenAPI \texttt{/docs} view. \\
+\texttt{dashboard.png}          & Candidate dashboard. \\
+\texttt{job-search.png}         & Job search with filters. \\
+\texttt{recommendations.png}    & Recommendations page with score ring. \\
+\texttt{match-explanation.png}  & Anatomy of a recommendation card. \\
+\texttt{skill-gap.png}          & Skill-gap page. \\
+\texttt{airflow-dag.png}        & Airflow DAG graph view. \\
+\texttt{pipeline-runs.png}      & Pipeline runs telemetry chart. \\
+\texttt{star-schema.png}        & Star schema diagram. \\
+\texttt{powerbi-page1.png}      & Power BI Market Overview. \\
+\texttt{powerbi-page3.png}      & Power BI Salary Analysis. \\
+\texttt{docker-compose.png}     & \texttt{docker compose ps} output. \\
+\texttt{quota-strategy.png}     & Operational vs. analytical paths. \\
+\texttt{repo-structure.png}     & Repository tree. \\
+\bottomrule
+\end{tabularx}
+\end{table}

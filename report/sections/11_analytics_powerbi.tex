@@ -1,0 +1,94 @@
+\chapter{Analytics and BI Layer}
+\label{ch:bi}
+
+The Gold layer is intentionally structured to be friendly to BI tools. A dedicated star schema
+is documented under \texttt{powerbi/star\_schema.md} and operationalized through
+\texttt{powerbi/export\_to\_csv.py}~\cite{powerbi}.
+
+\section{Star Schema}
+
+\placeholderfig{star-schema}{Star schema for the BI semantic model: dimensions (\texttt{dim\_date}, \texttt{dim\_source}, \texttt{dim\_contract}, \texttt{dim\_company}, \texttt{dim\_location}, \texttt{dim\_role}, \texttt{dim\_skill}) surrounding the fact tables (\texttt{fact\_job\_offers}, \texttt{fact\_skill\_demand}, \texttt{fact\_recommendation\_events}, \texttt{fact\_pipeline\_runs}).}{fig:star}
+
+\begin{table}[H]
+\centering
+\caption{Tables of the star schema.}
+\label{tab:star}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Type} & \textbf{Table} & \textbf{Key columns} \\
+\midrule
+Dimension & \texttt{dim\_date}     & day, week, month, quarter, year \\
+Dimension & \texttt{dim\_source}   & source name \\
+Dimension & \texttt{dim\_contract} & contract type \\
+Dimension & \texttt{dim\_company}  & company, average salary \\
+Dimension & \texttt{dim\_location} & city, region, country \\
+Dimension & \texttt{dim\_role}     & normalized title, seniority, category \\
+Dimension & \texttt{dim\_skill}    & canonical skill \\
+Fact      & \texttt{fact\_job\_offers}          & offer count, salary min/max \\
+Fact      & \texttt{fact\_skill\_demand}        & offer count per skill \\
+Fact      & \texttt{fact\_recommendation\_events} & shown/clicked/saved/dismissed \\
+Fact      & \texttt{fact\_pipeline\_runs}       & duration, status, rows processed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{KPI Catalogue and DAX Measures}
+
+A representative subset of the DAX measures defined in \texttt{powerbi/dax\_measures.md}:
+
+\begin{lstlisting}[language={}]
+Total Offers          = COUNTROWS(fact_job_offers)
+Unique Companies      = DISTINCTCOUNT(dim_company[company_name])
+Median Salary Max     = MEDIAN(fact_job_offers[salary_max])
+Offers Last 7 Days    = CALCULATE([Total Offers], DATESINPERIOD(...))
+WoW Offer Growth %    = DIVIDE([Offers Last 7 Days] - [Offers Previous 7 Days],
+                               [Offers Previous 7 Days], 0)
+Recommendation Save % = DIVIDE([Recommendations Saved], [Recommendations Shown], 0)
+Pipeline Success %    = DIVIDE([Pipeline Success Runs], [Pipeline Runs], 0)
+Salary Coverage %     = DIVIDE([Offers With Salary], [Total Offers])
+\end{lstlisting}
+
+\section{Dashboard Status}
+
+\begin{table}[H]
+\centering
+\caption{Status of the Power BI report pages.}
+\label{tab:dashstatus}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Page} & \textbf{Status} & \textbf{Theme} \\
+\midrule
+1 -- Market Overview          & \textbf{Implemented} & KPIs, source mix, contract filter, skill demand, daily trend. \\
+2 -- Skills \& Seniority      & Planned             & Skill co-occurrence, seniority distribution. \\
+3 -- Salary Analysis          & \textbf{Implemented} & Salary coverage, salary by role, salary vs volume. \\
+4 -- Pipeline \& Data Quality & Planned             & Pipeline runs, scraping logs, durations. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Page 1 --- Market Overview}
+
+\placeholderfig{powerbi-page1}{Power BI Page 1 --- AI \& Data Job Market Overview: KPI cards, source-mix donut, daily trend by source, most in-demand skills.}{fig:pbi1}
+
+The first page (Figure~\ref{fig:pbi1}) gives an executive snapshot: total offers, top in-demand
+skill, average and median salary maxima, unique companies, source mix, and daily ingestion
+volume per source. The donut visual makes the current source concentration on Adzuna ($\approx$
+72\%) explicit, which justifies the planned diversification of sources.
+
+\subsection{Page 3 --- Salary Analysis}
+
+\placeholderfig{powerbi-page3}{Power BI Page 3 --- Salary Analysis: salary coverage card, salary range by role, salary vs volume by contract, and a matrix of average max salary per role and contract type.}{fig:pbi3}
+
+The Salary page (Figure~\ref{fig:pbi3}) is editorially conditioned by a
+\texttt{Salary Coverage \%} card placed top-left ($\approx 0.12$ in the current snapshot), so
+the reader cannot mistake a partial sample for the full catalogue. The matrix uses
+\texttt{normalized\_title} (from the Gold layer) rather than the raw \texttt{title}, so
+volatile wording is normalized before aggregation.
+
+\subsection{Visual Identity}
+
+Both implemented pages share a consistent visual language: a softly tinted gradient backdrop,
+rounded cards with subtle shadows, a left navigation rail with icon-based page jumps, and a
+unified KPI card pattern (icon $\cdot$ label $\cdot$ value $\cdot$ sparkline).

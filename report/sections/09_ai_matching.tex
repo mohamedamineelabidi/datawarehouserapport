@@ -1,0 +1,116 @@
+\chapter{NLP and Matching Engine}
+\label{ch:ai}
+
+The AI module lives under \texttt{ai\_services/} and is imported directly by the backend. It
+has four responsibilities: embedding generation, scoring, explanation, and CV parsing.
+
+\section{Embeddings}
+
+\begin{itemize}
+  \item \textbf{Model:} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert} --- 384-dimensional,
+        normalized.
+  \item \textbf{Job embedding text:}
+        \texttt{"\{title\}. \{description\}. Skills: \{skills\_joined\}"}.
+  \item \textbf{Candidate embedding text:}
+        \texttt{"\{title\}. Skills: \{skills\_joined\}. \{experience\_summary\}"}.
+  \item \textbf{Batch encoding} is enforced everywhere: jobs in batches of 50 during Gold
+        enrichment; candidates re-embedded on profile changes and CV enrichment.
+  \item \textbf{Storage:} \texttt{vector(384)} columns on both
+        \texttt{dw\_job\_offers.embedding} and \texttt{candidate\_profiles.embedding}, both
+        HNSW-indexed.
+\end{itemize}
+
+\section{Composite Scoring}
+
+Recommendations combine four signals, computed in \texttt{ai\_services/matching/scorer.py}:
+
+\begin{equation}
+\text{score} = 0.5 \cdot s_{\text{skill}} + 0.3 \cdot s_{\text{emb}} + 0.1 \cdot s_{\text{seniority}} + 0.1 \cdot s_{\text{location}}
+\label{eq:score}
+\end{equation}
+
+\begin{table}[H]
+\centering
+\caption{Decomposition of the matching score in Equation~\ref{eq:score}.}
+\label{tab:signals}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{lcX}
+\toprule
+\textbf{Signal} & \textbf{Weight} & \textbf{Computation} \\
+\midrule
+Skill overlap         & 0.5 & Fuzzy match against \texttt{required\_skills}; normalized counts. \\
+Embedding similarity  & 0.3 & $1 - (\text{candidate} \mathrel{\texttt{<=>}} \text{job})$ from \texttt{pgvector}. \\
+Seniority alignment   & 0.1 & $1.0$ if years $\geq$ minimum, penalised $0.2$/year missing, floor $0.0$. \\
+Location match        & 0.1 & Case-insensitive substring; $0.5$ when unknown. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The fuzzy skill matcher normalizes case and whitespace, strips trailing version numbers
+(\texttt{"python 3"} $\rightarrow$ \texttt{"python"}), accepts substring matches, and splits
+compound entries on \texttt{/} and \texttt{,}. A minimum score threshold (default $0.20$) is
+applied before returning results to the client.
+
+\section{Explainability}
+
+Every recommendation carries an explanation payload built by
+\texttt{ai\_services/matching/explainer.py}:
+
+\begin{itemize}
+  \item \texttt{matched\_skills} --- intersection of candidate and job skills.
+  \item \texttt{missing\_skills} --- required skills the candidate does not yet have.
+  \item \texttt{score\_breakdown} --- the four component scores.
+  \item \texttt{explanation\_text} --- a short, human-readable summary.
+\end{itemize}
+
+\placeholderfig{match-explanation}{Anatomy of a recommendation card: circular match score, matched skills (green badges), missing skills (amber badges), and the numerical score breakdown.}{fig:explain}
+
+The same numerical decision shown to the user (Figure~\ref{fig:explain}) is exactly what the
+API logs in \texttt{recommendation\_history.score\_breakdown}, which is a prerequisite for any
+future learning-to-rank work.
+
+\section{Skill-Gap Analysis}
+
+\texttt{ai\_services/matching/skill\_gap.py} computes, for a given candidate, the skills most
+commonly required across their $k$ most similar Gold offers (default top-20), filters out the
+ones the candidate already holds, and ranks the remainder by market frequency. It also returns
+a \texttt{coverage\_score} indicating how well the candidate's skill set covers the demanded
+skill space. The endpoint is \texttt{GET /api/v1/candidates/\{id\}/skill-gap}.
+
+\placeholderfig{skill-gap}{Skill-gap page: ranked list of skills the candidate is missing from offers similar to their profile, with priority badges and a coverage score.}{fig:skillgap}
+
+\section{Semantic Search}
+
+\texttt{/api/v1/search?q=...} embeds the query string and delegates to the SQL function
+\texttt{semantic\_search\_jobs(\ldots)}. Pre-filtering on contract type and location can be
+passed through, and pagination is applied to the result set.
+
+\section{CV Parsing}
+
+\texttt{ai\_services/cv\_parser/} handles PDF (PyPDF2) and DOCX (python-docx) uploads:
+
+\begin{enumerate}
+  \item Raw text extraction.
+  \item spaCy NLP pipeline to extract skills, technologies, experience and education.
+  \item Smart merge with the existing profile: \textbf{union} for skills, \textbf{maximum}
+        for experience years, \textbf{append} for education. Manual profile fields are never
+        overwritten.
+  \item Re-generation of the candidate embedding once enrichment completes.
+\end{enumerate}
+
+Parsing is asynchronous: the upload endpoint returns immediately, parsing runs in the
+background, and the result is stored in \texttt{cv\_documents.parsing\_status}
+(\texttt{pending}, \texttt{processing}, \texttt{success}, \texttt{failed}).
+
+\section{Boundaries and Honest Notes}
+
+\begin{itemize}
+  \item The canonical skill dictionary is finite ($\sim$100 entries). Adding new skills
+        requires editing \texttt{etl/skills\_canonical.json}. A learned skill extractor is a
+        planned improvement.
+  \item The score weights are static. A learning-to-rank loop using
+        \texttt{recommendation\_history.action} is conceptually supported by the schema but
+        not yet implemented.
+  \item CV parsing currently stores files on local disk; migrating to Supabase Storage / S3
+        is in the backlog.
+\end{itemize}

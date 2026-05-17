@@ -1,0 +1,24 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+Job Intelligent is a complete, opinionated implementation of an AI-driven job-matching
+platform for data professionals. Its technical value lies in the \emph{disciplined integration}
+of well-understood components --- Sentence-BERT, \texttt{pgvector}, FastAPI, React, Airflow,
+Supabase --- into a coherent medallion pipeline that is both reproducible and explainable.
+
+From a \textbf{business} perspective, the project demonstrates that a credible AI SaaS MVP can
+be built and operated within the constraints of a managed free tier, provided that analytical
+and operational workloads are kept on separate paths and that egress is treated as a
+first-class engineering concern.
+
+From a \textbf{learning} perspective, the project exercises the full spectrum of modern data
+engineering: source-agnostic ingestion, medallion modelling, NLP-based enrichment, vector
+search co-located with relational data, layered backend design, typed frontend development,
+BI semantic modelling, and orchestration with observability.
+
+The platform is not finished --- several improvements remain in the backlog --- but it is
+\emph{structured to evolve}. The boundaries between Bronze / Silver / Gold, between
+router / service / repository, between operational and analytical paths, and between code and
+configuration are all deliberate and respected. That is what makes the next iteration
+tractable, and that, more than any single feature, is the contribution this report intends to
+document.

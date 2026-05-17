@@ -1,0 +1,35 @@
+\chapter{Software Engineering Best Practices}
+\label{ch:bp}
+
+The project adopts a small but firm set of engineering disciplines, visible in both the code
+and the developer documentation.
+
+\begin{itemize}
+  \item \textbf{Strict layering.} Routers do not query the database; services know nothing
+        about HTTP; repositories do not raise HTTP exceptions; AI services do not import
+        FastAPI.
+  \item \textbf{One module, one responsibility.} Every folder under \texttt{etl/},
+        \texttt{ai\_services/}, \texttt{api/}, and \texttt{frontend/src/} has a single,
+        narrow purpose. The medallion boundary is mirrored in the file layout
+        (\texttt{ingest.py}, \texttt{transform.py}, \texttt{enrich.py}).
+  \item \textbf{Configuration as code.} Pydantic \texttt{BaseSettings} is the only legitimate
+        source of configuration values; \texttt{os.environ} is not accessed in business code.
+  \item \textbf{Idempotent SQL migrations.} Every \texttt{sql/*.sql} file uses
+        \texttt{IF NOT EXISTS} / \texttt{ON CONFLICT DO NOTHING}.
+  \item \textbf{Idempotent ETL.} Upserts on \texttt{(source\_id, external\_id)},
+        \texttt{processed} flags, and unique constraints make every stage safe to re-run.
+  \item \textbf{Conventional commits}, one logical change per commit.
+  \item \textbf{Typed boundaries.} Pydantic on the backend; TypeScript strict on the frontend;
+        the API contract is the single source of cross-stack truth.
+  \item \textbf{Tests.} The \texttt{tests/} folder covers API clients, embeddings, NLP, ETL,
+        recommendations, and data coherence; integration suites are in progress.
+  \item \textbf{Documentation.} \texttt{docs/} holds dedicated documents per concern
+        (\texttt{backend.md}, \texttt{frontend.md}, \texttt{data-platform.md},
+        \texttt{ai-system.md}, \texttt{ARCHITECTURE.md}), and Power BI artefacts have their
+        own \texttt{powerbi/} documentation tree.
+  \item \textbf{Reproducibility.} \texttt{docker-compose.yml} brings the entire stack up
+        locally, and scripts under \texttt{scripts/} automate database snapshotting and
+        migration to the local instance.
+\end{itemize}
+
+\placeholderfig{repo-structure}{Top-level layout of the repository, showing the explicit module boundaries (\texttt{api/}, \texttt{ai\_services/}, \texttt{etl/}, \texttt{ingestion/}, \texttt{airflow/}, \texttt{frontend/}, \texttt{powerbi/}, \texttt{sql/}, \texttt{scripts/}, \texttt{tests/}, \texttt{docs/}).}{fig:repo}

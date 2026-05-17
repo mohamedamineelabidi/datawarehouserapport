@@ -1,0 +1,832 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2023-11-01> patch level 1
+L3 programming layer <2024-01-04>
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\report.cls
+Document Class: report 2023/05/17 v1.4n Standard LaTeX document class
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\size11.clo))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/babel-english\english.ldf)
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/en\babel-en
+glish.tex) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\lmodern.sty)
+ (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype-pdftex
+.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype.cfg))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.cfg)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def)))
+ (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/caption\subcaption.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/multirow\multirow.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/makecell\makecell.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcolorbox.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgf.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfrcs.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil-co
+mmon.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfutil-la
+tex.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfrcs.cod
+e.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf\pgf.revision.tex)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/basiclayer\pgfcore.sty
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/systemlayer\pgfsys.sty
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys.c
+ode.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys.co
+de.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeyslib
+raryfiltered.code.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgf.cfg)
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys-p
+dftex.def
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsys-c
+ommon-pdf.def)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsysso
+ftpath.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/systemlayer\pgfsyspr
+otocol.code.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcore.c
+ode.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code.te
+x
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathutil.cod
+e.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathparser.c
+ode.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.basic.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.trigonometric.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.random.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.comparison.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.base.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.round.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.misc.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfunction
+s.integerarithmetics.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathcalc.cod
+e.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmathfloat.co
+de.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfint.code.tex
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepo
+ints.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepa
+thconstruct.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepa
+thusage.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoresc
+opes.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoregr
+aphicstate.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoretr
+ansformations.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorequ
+ick.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreob
+jects.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepa
+thprocessing.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorear
+rows.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoresh
+ade.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreim
+age.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoreex
+ternal.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorela
+yers.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcoretr
+ansparency.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorepa
+tterns.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/basiclayer\pgfcorerd
+f.code.tex)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodulesha
+pes.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmoduleplo
+t.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfcomp-
+version-0-65.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/compatibility\pgfcomp-
+version-1-18.sty))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tools\verbatim.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/environ\environ.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/trimspaces\trimspaces.sty)
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbraster.code.t
+ex
+Library (tcolorbox): 'tcbraster.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbskins.code.te
+x
+Library (tcolorbox): 'tcbskins.code.tex' version '6.2.0'
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/frontendlayer\tikz.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgffor.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/utilities\pgfkeys.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgfkeys.co
+de.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pgf/math\pgfmath.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/math\pgfmath.code.te
+x))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/utilities\pgffor.cod
+e.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz\t
+ikz.code.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibrary
+plothandlers.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/modules\pgfmodulemat
+rix.code.tex)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/l
+ibraries\tikzlibrarytopaths.code.tex)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tikzfill\tikzfill.image.st
+y
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tikzfill\tikzlibraryfill.i
+mage.code.tex))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbskinsjigsaw.c
+ode.tex
+Library (tcolorbox): 'tcbskinsjigsaw.code.tex' version '6.2.0'
+))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbbreakable.cod
+e.tex
+Library (tcolorbox): 'tcbbreakable.code.tex' version '6.2.0'
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/pdfcol\pdfcol.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.sty)
+))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbhooks.code.te
+x
+Library (tcolorbox): 'tcbhooks.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbtheorems.code
+.tex
+Library (tcolorbox): 'tcbtheorems.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbfitting.code.
+tex
+Library (tcolorbox): 'tcbfitting.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcblistingsutf8.
+code.tex
+Library (tcolorbox): 'tcblistingsutf8.code.tex' version '6.2.0'
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcblistings.code
+.tex
+Library (tcolorbox): 'tcblistings.code.tex' version '6.2.0'
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\listings.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstmisc.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\listings.cfg))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcblistingscore.
+code.tex
+Library (tcolorbox): 'tcblistingscore.code.tex' version '6.2.0'
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbprocessing.co
+de.tex
+Library (tcolorbox): 'tcbprocessing.code.tex' version '6.2.0'
+)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listingsutf8\listingsutf8.
+sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.st
+y)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.sty)
+)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbexternal.code
+.tex
+Library (tcolorbox): 'tcbexternal.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbmagazine.code
+.tex
+Library (tcolorbox): 'tcbmagazine.code.tex' version '6.2.0'
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbvignette.code
+.tex
+Library (tcolorbox): 'tcbvignette.code.tex' version '6.2.0'
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/frontendlayer/tikz/l
+ibraries\tikzlibraryfadings.code.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/pgf/libraries\pgflibrary
+fadings.code.tex)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/tcolorbox\tcbposter.code.t
+ex
+Library (tcolorbox): 'tcbposter.code.tex' version '6.2.0'
+)) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefinekey
+s.sty) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/letltxmacro\letltxmacro.st
+y) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/auxhook\auxhook.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\gettitles
+tring.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcalc.st
+y)) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\atbegshi-ltx.sty)
+) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\atveryend-ltx.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfilech
+eck.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniquecoun
+ter.sty)))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/logreq\logreq.def))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-dm.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-compat.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-bibtex.def
+
+Package biblatex Warning: Using fall-back bibtex backend:
+(biblatex)                functionality may be reduced/unavailable.
+
+) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.def)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex-ieee\ieee.bbx
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\numeric-comp.
+bbx
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\numeric.bbx
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/bbx\standard.bbx)
+))) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex-ieee\ieee.cbx
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/cbx\numeric-verb.
+cbx))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\biblatex.cfg)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/l3kernel\expl3.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex
+.def))
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex\blx-case-expl3.st
+y
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/l3packages/xparse\xparse.s
+ty)))
+
+Package biblatex Warning: 'babel/polyglossia' detected but 'csquotes' missing.
+(biblatex)                Loading 'csquotes' recommended.
+
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmr.fd)
+No file main.aux.
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-cmr.cfg)
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base
+.sty
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg)
+) (C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/biblatex/lbx\english.lbx)
+No file main.bbl.
+(sections/00_titlepage.tex
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\t1lmtt.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\ot1lmr.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\omllmm.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\omslmsy.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\omxlmex.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msa.cfg)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msb.cfg)
+[1{C:/Users/hp/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/hp/Ap
+pData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc}])
+(sections/01_abstract.tex [1{C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/en
+c/dvips/lm/lm-mathsy.enc}])
+No file main.toc.
+[2]
+No file main.lof.
+[3]
+No file main.lot.
+[4] (sections/02_introduction.tex
+Chapter 1.
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/lm\ts1lmr.fd)
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.51 
+      [1{C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-ts1.en
+c}]
+
+LaTeX Warning: Reference `fig:landing' on page 2 undefined on input line 54.
+
+
+LaTeX Warning: Reference `ch:objectives' on page 2 undefined on input line 60.
+
+
+LaTeX Warning: Reference `ch:globalarch' on page 2 undefined on input line 62.
+
+
+LaTeX Warning: Reference `ch:data' on page 2 undefined on input line 62.
+
+
+LaTeX Warning: Reference `ch:db' on page 2 undefined on input line 63.
+
+
+LaTeX Warning: Reference `ch:backend' on page 2 undefined on input line 64.
+
+
+LaTeX Warning: Reference `ch:frontend' on page 2 undefined on input line 64.
+
+
+LaTeX Warning: Reference `ch:ai' on page 2 undefined on input line 65.
+
+
+LaTeX Warning: Reference `ch:etl' on page 2 undefined on input line 66.
+
+
+LaTeX Warning: Reference `ch:bi' on page 2 undefined on input line 67.
+
+
+LaTeX Warning: Reference `ch:deploy' on page 2 undefined on input line 68.
+
+
+LaTeX Warning: Reference `ch:quota' on page 2 undefined on input line 69.
+
+
+LaTeX Warning: Reference `ch:adr' on page 2 undefined on input line 70.
+
+
+LaTeX Warning: Reference `ch:bp' on page 2 undefined on input line 71.
+
+
+LaTeX Warning: Reference `ch:future' on page 2 undefined on input line 71.
+
+) (sections/03_objectives_scope.tex [2]
+Chapter 2.
+
+LaTeX Warning: Citation 'medallion' on page 3 undefined on input line 17.
+
+
+LaTeX Warning: Citation 'pgvector' on page 3 undefined on input line 18.
+
+
+LaTeX Warning: Citation 'airflow' on page 3 undefined on input line 21.
+
+[3]
+
+LaTeX Warning: Reference `tab:implemented' on page 4 undefined on input line 38
+.
+
+[4]) (sections/04_global_architecture.tex [5]
+Chapter 3.
+
+LaTeX Warning: Reference `fig:globalarch' on page 6 undefined on input line 13.
+
+
+
+LaTeX Warning: Reference `tab:layers' on page 6 undefined on input line 31.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) External job
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) Normalize
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+\T1/lmr/m/n/10.95 (+20) sources to a
+
+LaTeX Warning: Citation 'airflow' on page 6 undefined on input line 53.
+
+
+LaTeX Warning: Citation 'pgvector' on page 6 undefined on input line 53.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) Embeddings,
+
+LaTeX Warning: Citation 'sbert' on page 6 undefined on input line 53.
+
+
+LaTeX Warning: Citation 'spacy' on page 6 undefined on input line 53.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) REST API
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+\T1/lmtt/m/n/10.95 /api/v1
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+\T1/lmr/m/n/10.95 (+20) (router/ser-
+
+LaTeX Warning: Citation 'fastapi' on page 6 undefined on input line 53.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) Hot-read
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+\T1/lmr/m/n/10.95 (+20) caching for
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+\T1/lmr/m/n/10.95 (+20) rec-om-men-da-
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]|\T1/lmr/m/n/10.95 (+20) Candidate-
+
+LaTeX Warning: Citation 'react' on page 6 undefined on input line 53.
+
+
+LaTeX Warning: Citation 'powerbi' on page 6 undefined on input line 53.
+
+[6] [7]
+
+LaTeX Warning: Reference `fig:components' on page 8 undefined on input line 60.
+
+
+) (sections/05_data_architecture.tex [8]
+Chapter 4.
+
+LaTeX Warning: Citation 'medallion' on page 9 undefined on input line 5.
+
+
+LaTeX Warning: Reference `tab:silvertx' on page 9 undefined on input line 31.
+
+[9]
+
+LaTeX Warning: Citation 'sbert' on page 10 undefined on input line 61.
+
+
+Overfull \hbox (7.56372pt too wide) in paragraph at lines 61--64
+\T1/lmr/m/n/10.95 (-20) sions. In-put tem-plate: \T1/lmtt/m/n/10.95 "{title}. {
+description}. Skills: {tech_stack_joined}"\T1/lmr/m/n/10.95 (-20) . 
+
+LaTeX Warning: Citation 'hnsw' on page 10 undefined on input line 66.
+
+
+Overfull \hbox (3.96338pt too wide) in paragraph at lines 66--68
+[]\T1/lmr/bx/n/10.95 (-20) HNSW in-dex [] \T1/lmr/m/n/10.95 (-20) on \T1/lmtt/m
+/n/10.95 embedding \T1/lmr/m/n/10.95 (-20) with \T1/lmtt/m/n/10.95 vector_cosin
+e_ops\T1/lmr/m/n/10.95 (-20) , $\OML/lmm/m/it/10.95 m \OT1/lmr/m/n/10.95 (-20) 
+= 16$\T1/lmr/m/n/10.95 (-20) , $[] \OT1/lmr/m/n/10.95 (-20) =
+[10{C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}
+{C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-rm.enc}])
+(sections/06_database_design.tex [11]
+Chapter 5.
+
+Underfull \hbox (badness 4726) in paragraph at lines 28--28
+[]|\T1/lmr/m/n/10.95 (+20) Embeddings, se-nior-ity, tech
+
+Underfull \hbox (badness 10000) in paragraph at lines 28--28
+[]|\T1/lmtt/m/n/10.95 users\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 candida
+te_profiles\T1/lmr/m/n/10.95 (+20) ,
+
+Underfull \hbox (badness 1418) in paragraph at lines 28--28
+[]|\T1/lmr/m/n/10.95 (+20) Every rec-om-men-da-tion event
+[12]
+
+LaTeX Warning: Reference `fig:erd' on page 13 undefined on input line 35.
+
+
+LaTeX Warning: Reference `fig:supabase' on page 13 undefined on input line 42.
+
+[13]
+Overfull \hbox (34.84615pt too wide) in paragraph at lines 71--72
+[]\T1/lmtt/m/n/10.95 match_job_offers(query_embedding, match_threshold, match_c
+ount, filter_contract,
+
+LaTeX Warning: Reference `ch:adr' on page 14 undefined on input line 106.
+
+) (sections/07_backend.tex [14]
+Chapter 6.
+
+LaTeX Warning: Citation 'fastapi' on page 15 undefined on input line 5.
+
+
+Overfull \hbox (22.26036pt too wide) in paragraph at lines 35--35
+[]|\T1/lmr/bx/n/10.95 (-20) Responsibilities| 
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Liveness
+
+Underfull \hbox (badness 2626) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) ation, lo-gin
+
+Underfull \hbox (badness 2119) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) (JWT), cur-
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Paginated
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) list-ing, de-
+
+Underfull \hbox (badness 2035) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) tail, save /
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Profile
+
+Underfull \hbox (badness 6675) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) CRUD and
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) CV up-load
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Personalized
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) recs and
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Semantic
+
+Underfull \hbox (badness 10000) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) free-text
+
+Underfull \hbox (badness 3780) in paragraph at lines 35--35
+[]|\T1/lmr/m/n/10.95 (+20) Admin end-
+
+Underfull \hbox (badness 3612) in paragraph at lines 35--35
+\T1/lmr/m/n/10.95 (+20) points (par-
+[15] [16]
+Underfull \hbox (badness 10000) in paragraph at lines 80--80
+[]|\T1/lmtt/m/n/10.95 job_offers\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 dw
+_job_offers\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 saved_jobs\T1/lmr/m/n/1
+0.95 (+20) ,
+
+Overfull \hbox (11.55241pt too wide) in paragraph at lines 89--92
+\T1/lmr/m/n/10.95 (-20) routes guarded with \T1/lmtt/m/n/10.95 Depends(get_curr
+ent_user) \T1/lmr/m/n/10.95 (-20) and \T1/lmtt/m/n/10.95 Depends(require_role("
+admin"))\T1/lmr/m/n/10.95 (-20) . 
+[17]
+
+LaTeX Warning: Reference `fig:swagger' on page 18 undefined on input line 101.
+
+) (sections/08_frontend.tex [18]
+Chapter 7.
+
+LaTeX Warning: Citation 'react' on page 19 undefined on input line 5.
+
+[19]
+Overfull \hbox (38.12164pt too wide) in paragraph at lines 41--45
+[]\T1/lmr/bx/n/10.95 (-20) Components \T1/lmr/m/n/10.95 (-20) (\T1/lmtt/m/n/10.
+95 frontend/src/components/\T1/lmr/m/n/10.95 (-20) ): \T1/lmtt/m/n/10.95 JobCar
+d\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 MatchScore\T1/lmr/m/n/10.95 (-20)
+ , \T1/lmtt/m/n/10.95 SkillBadge\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 Fi
+lterPanel\T1/lmr/m/n/10.95 (-20) ,
+
+Overfull \hbox (67.46663pt too wide) in paragraph at lines 45--50
+\T1/lmtt/m/n/10.95 useSaveJob\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useUn
+saveJob\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useRecommendations\T1/lmr/m
+/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useSkillGap\T1/lmr/m/n/10.95 (-20) , \T1/lm
+tt/m/n/10.95 useSavedJobs\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useSemant
+icSearch\T1/lmr/m/n/10.95 (-20) ,
+
+Overfull \hbox (3.62634pt too wide) in paragraph at lines 45--50
+\T1/lmtt/m/n/10.95 useAuth\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useDebou
+nce\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 useCountUp\T1/lmr/m/n/10.95 (-2
+0) . Query keys are sta-ble: \T1/lmtt/m/n/10.95 ["jobs", filters]\T1/lmr/m/n/10
+.95 (-20) , \T1/lmtt/m/n/10.95 ["job",
+
+Overfull \hbox (22.40532pt too wide) in paragraph at lines 50--53
+[]\T1/lmr/bx/n/10.95 (-20) Stores \T1/lmr/m/n/10.95 (-20) with \T1/lmr/bx/n/10.
+95 (-20) Zu-s-tand\T1/lmr/m/n/10.95 (-20) : \T1/lmtt/m/n/10.95 auth.store \T1/l
+mr/m/n/10.95 (-20) (to-ken, user, hy-dra-tion from \T1/lmtt/m/n/10.95 localStor
+age\T1/lmr/m/n/10.95 (-20) ), \T1/lmtt/m/n/10.95 theme.store
+[20]
+
+LaTeX Warning: Reference `fig:recs' on page 21 undefined on input line 73.
+
+
+LaTeX Warning: Reference `ch:ai' on page 21 undefined on input line 75.
+
+) (sections/09_ai_matching.tex [21]
+Chapter 8.
+
+LaTeX Warning: Citation 'sbert' on page 22 undefined on input line 10.
+
+
+Overfull \hbox (66.88419pt too wide) in paragraph at lines 14--16
+[]\T1/lmr/bx/n/10.95 (-20) Candidate em-bed-ding text: \T1/lmtt/m/n/10.95 "{tit
+le}. Skills: {skills_joined}. {experience_summary}"\T1/lmr/m/n/10.95 (-20) . 
+
+Overfull \hbox (87.39587pt too wide) in paragraph at lines 18--21
+[]\T1/lmr/bx/n/10.95 (-20) Storage: \T1/lmtt/m/n/10.95 vector(384) \T1/lmr/m/n/
+10.95 (-20) columns on both \T1/lmtt/m/n/10.95 dw_job_offers.embedding \T1/lmr/
+m/n/10.95 (-20) and \T1/lmtt/m/n/10.95 candidate_profiles.embedding\T1/lmr/m/n/
+10.95 (-20) ,
+
+LaTeX Warning: Reference `eq:score' on page 22 undefined on input line 34.
+
+
+LaTeX Warning: Reference `eq:score' on page 22 undefined on input line 34.
+
+
+Underfull \hbox (badness 1616) in paragraph at lines 46--46
+[]|\T1/lmr/m/n/10.95 (+20) Fuzzy match against \T1/lmtt/m/n/10.95 required_skil
+ls\T1/lmr/m/n/10.95 (+20) ; nor-mal-ized
+
+Overfull \hbox (32.13728pt too wide) in paragraph at lines 56--58
+\T1/lmr/m/n/10.95 (-20) Every rec-om-men-da-tion car-ries an ex-pla-na-tion pay
+-load built by \T1/lmtt/m/n/10.95 ai_services/matching/explainer.py\T1/lmr/m/n/
+10.95 (-20) : 
+[22]
+
+LaTeX Warning: Reference `fig:explain' on page 23 undefined on input line 68.
+
+[23]
+Overfull \hbox (84.60051pt too wide) in paragraph at lines 84--87
+\T1/lmtt/m/n/10.95 /api/v1/search?q=... \T1/lmr/m/n/10.95 (-20) em-beds the que
+ry string and del-e-gates to the SQL func-tion \T1/lmtt/m/n/10.95 semantic_sear
+ch_jobs(...)\T1/lmr/m/n/10.95 (-20) .
+
+Overfull \hbox (15.67001pt too wide) in paragraph at lines 111--114
+[]\T1/lmr/m/n/10.95 (-20) The score weights are static. A learning-to-rank loop
+ us-ing \T1/lmtt/m/n/10.95 recommendation_history.action
+) (sections/10_etl_pipeline.tex [24] [25]
+Chapter 9.
+
+Underfull \hbox (badness 10000) in paragraph at lines 27--27
+[]|\T1/lmtt/m/n/10.95 ingestion/api_clients/*\T1/lmr/m/n/10.95 (+20) ,
+
+Underfull \hbox (badness 5302) in paragraph at lines 27--27
+[]|\T1/lmr/m/n/10.95 (+20) External sources $\OMS/lmsy/m/n/10.95 !$ \T1/lmr/m/n
+/10.95 (+20) nor-mal-ized
+
+Underfull \hbox (badness 10000) in paragraph at lines 27--27
+[]|\T1/lmtt/m/n/10.95 JobItem $\OMS/lmsy/m/n/10.95 !$ \T1/lmtt/m/n/10.95 raw_jo
+b_offers
+[26]
+Overfull \hbox (20.97556pt too wide) in paragraph at lines 65--70
+\T1/lmtt/m/n/10.95 pipeline_runs \T1/lmr/m/n/10.95 (-20) records \T1/lmtt/m/n/1
+0.95 pipeline_name\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 stage\T1/lmr/m/n
+/10.95 (-20) , \T1/lmtt/m/n/10.95 status\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/
+10.95 row_count\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 duration_ms\T1/lmr/
+m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 error_message\T1/lmr/m/n/10.95 (-20) ,
+) (sections/11_analytics_powerbi.tex [27] [28]
+Chapter 10.
+
+LaTeX Warning: Citation 'powerbi' on page 29 undefined on input line 6.
+
+
+Overfull \hbox (85.39871pt too wide) in paragraph at lines 4--7
+\T1/lmr/m/n/10.95 (-20) doc-u-mented un-der \T1/lmtt/m/n/10.95 powerbi/star_sch
+ema.md \T1/lmr/m/n/10.95 (-20) and op-er-a-tional-ized through \T1/lmtt/m/n/10.
+95 powerbi/export_to_csv.py []\T1/lmr/m/n/10.95 (-20) . 
+[29] [30]
+
+LaTeX Warning: Reference `fig:pbi1' on page 31 undefined on input line 75.
+
+[31]
+
+LaTeX Warning: Reference `fig:pbi3' on page 32 undefined on input line 84.
+
+) (sections/12_deployment.tex [32]
+Chapter 11.
+[33]) (sections/13_supabase_quota.tex [34]
+Chapter 12.
+
+LaTeX Warning: Citation 'supabase' on page 35 undefined on input line 4.
+
+
+Overfull \hbox (105.06339pt too wide) in paragraph at lines 36--38
+[]\T1/lmr/m/n/10.95 (-20) The Gold layer is mir-rored to a \T1/lmr/bx/n/10.95 (
+-20) lo-cal Post-greSQL \T1/lmr/m/n/10.95 (-20) snap-shot (\T1/lmtt/m/n/10.95 s
+cripts/migrate_supabase_to_local.ps1\T1/lmr/m/n/10.95 (-20) ). 
+[35]) (sections/14_adrs.tex [36]
+Chapter 13.
+[37] [38]
+Underfull \hbox (badness 10000) in paragraph at lines 63--63
+\T1/lmr/bx/n/10.95 (+20) Decision. \T1/lmr/m/n/10.95 (+20) Main-tain a lo-cal P
+ost-greSQL snap-shot of the Gold layer
+[39]) (sections/15_best_practices.tex [40]
+Chapter 14.
+
+Overfull \hbox (4.23082pt too wide) in paragraph at lines 17--19
+[]\T1/lmr/bx/n/10.95 (-20) Idempotent SQL mi-gra-tions. \T1/lmr/m/n/10.95 (-20)
+ Ev-ery \T1/lmtt/m/n/10.95 sql/*.sql \T1/lmr/m/n/10.95 (-20) file uses \T1/lmtt
+/m/n/10.95 IF NOT EXISTS \T1/lmr/m/n/10.95 (-20) / \T1/lmtt/m/n/10.95 ON CONFLI
+CT
+
+Overfull \hbox (14.27885pt too wide) in paragraph at lines 26--30
+[]\T1/lmr/bx/n/10.95 (-20) Documentation. \T1/lmtt/m/n/10.95 docs/ \T1/lmr/m/n/
+10.95 (-20) holds ded-i-cated doc-u-ments per con-cern (\T1/lmtt/m/n/10.95 back
+end.md\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 frontend.md\T1/lmr/m/n/10.95
+ (-20) ,
+) (sections/16_limitations_future.tex [41] [42]
+Chapter 15.
+
+LaTeX Warning: Reference `ch:quota' on page 43 undefined on input line 28.
+
+[43]
+Overfull \hbox (52.52501pt too wide) in paragraph at lines 48--50
+[]\T1/lmr/bx/n/10.95 (-20) Advanced rank-ing model. \T1/lmr/m/n/10.95 (-20) A l
+earning-to-rank model trained on \T1/lmtt/m/n/10.95 recommendation_history.acti
+on
+) (sections/17_conclusion.tex [44]
+Chapter 16.
+)
+
+LaTeX Warning: Empty bibliography on input line 151.
+
+(sections/A_appendix.tex [45]
+Appendix A.
+[46] [47] [48]
+Appendix B.
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang2.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang3.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang2.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang3.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang2.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang3.sty)
+(C:\Users\hp\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstmisc.sty))
+[49] [50] (main.aux)
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+
+Package rerunfilecheck Warning: File `main.out' has changed.
+(rerunfilecheck)                Rerun to get outlines right
+(rerunfilecheck)                or use package `bookmark'.
+
+
+Package biblatex Warning: Please (re)run BibTeX on the file(s):
+(biblatex)                main
+(biblatex)                and rerun LaTeX afterwards.
+
+ )
+(see the transcript file for additional information)<C:/Users/hp/AppData/Local/
+Programs/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Users/hp/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Users/hp/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/lm/lmcsc10.pfb><C:/Users/hp/AppData/Local/Programs
+/MiKTeX/fonts/type1/public/lm/lmmi10.pfb><C:/Users/hp/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/lm/lmr10.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX
+/fonts/type1/public/lm/lmr12.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fon
+ts/type1/public/lm/lmr8.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/ty
+pe1/public/lm/lmri10.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/lm/lmri12.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/type1/pu
+blic/lm/lmsy10.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/type1/publi
+c/lm/lmtk10.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/type1/public/l
+m/lmtt10.pfb><C:/Users/hp/AppData/Local/Programs/MiKTeX/fonts/type1/public/lm/l
+mtti10.pfb>
+Output written on main.pdf (55 pages, 483959 bytes).
+Transcript written on main.log.

@@ -1,0 +1,72 @@
+\chapter{Introduction}
+\label{ch:intro}
+
+\section{Context and Motivation}
+
+The data-jobs segment is one of the most \emph{fragmented} corners of online recruitment. A
+candidate searching for ``Data Engineer'' positions in Morocco, France, or remotely across
+Europe must routinely consult half a dozen platforms --- Indeed, LinkedIn, Welcome to the
+Jungle, France Travail, Rekrute, Emploi.ma --- each with its own filters, normalization quirks,
+and incomplete skill taxonomy. Worse, traditional keyword-based matching cannot distinguish a
+candidate skilled in \emph{``data modelling for Snowflake''} from one whose résumé mentions
+\emph{``dbt with Snowflake''}, even though both are functionally equivalent.
+
+This fragmentation creates three operational problems that motivate the project:
+
+\begin{enumerate}
+  \item \textbf{Discovery cost.} Candidates spend disproportionate effort cross-checking
+        near-duplicate offers from multiple sources.
+  \item \textbf{Semantic loss.} Keyword filters cannot capture closely related but lexically
+        distinct skills (e.g., \texttt{Apache Beam} $\leftrightarrow$ \texttt{Dataflow},
+        \texttt{Sklearn} $\leftrightarrow$ \texttt{scikit-learn}).
+  \item \textbf{Lack of feedback.} Existing job boards rarely tell a candidate \emph{why} they
+        were recommended an offer or \emph{which skill} they are missing.
+\end{enumerate}
+
+Job Intelligent therefore aims to deliver a \textbf{unified, semantic and explainable}
+job-matching surface dedicated to data professionals --- one that not only centralizes offers
+but also gives candidates actionable insight into their position on the market.
+
+\section{Problem Statement}
+
+How can one design and implement a reproducible, low-cost, AI-powered job-matching platform
+that:
+\begin{itemize}
+  \item ingests heterogeneous job sources under a single normalized contract,
+  \item ranks offers by semantic similarity rather than keyword overlap,
+  \item explains every recommendation with a visible score breakdown,
+  \item exposes a coherent BI semantic model for market analytics,
+  \item and remains operable on a managed free-tier database?
+\end{itemize}
+
+\section{Approach Overview}
+
+The platform is built as a \textbf{modular monolith} organized around four cooperating
+concerns: a \emph{data platform} (ingestion, ETL, warehouse), a \emph{backend API} (FastAPI),
+a \emph{frontend SPA} (React + TypeScript), and an \emph{AI services module} (embeddings,
+scoring, explanation, CV parsing). All components share a single source of truth ---
+PostgreSQL with the \texttt{pgvector} extension --- and analytical workloads are deliberately
+decoupled from operational workloads through a local snapshot and CSV exports consumed by
+Power BI.
+
+\placeholderfig{landing-page}{Landing page of the Job Intelligent web application, showing the candidate-facing entry point.}{fig:landing}
+
+The landing page (Figure~\ref{fig:landing}) is the public entry point. From there, candidates
+register, upload a CV, manage their profile, and access a personalized stream of
+recommendations together with a transparent skill-gap analysis.
+
+\section{Report Structure}
+
+The remainder of this report is organized as follows. Chapter~\ref{ch:objectives} states the
+functional, technical and product objectives and delimits the scope of the current iteration.
+Chapter~\ref{ch:globalarch} introduces the global architecture, while Chapters~\ref{ch:data}
+and \ref{ch:db} describe the medallion data model and the relational schema.
+Chapters~\ref{ch:backend} and~\ref{ch:frontend} document the backend and frontend
+architectures. Chapter~\ref{ch:ai} details the NLP and matching engine.
+Chapter~\ref{ch:etl} explains the ETL/ELT pipeline orchestrated by Airflow.
+Chapter~\ref{ch:bi} presents the BI semantic model and the Power BI dashboards.
+Chapter~\ref{ch:deploy} describes deployment and infrastructure, and
+Chapter~\ref{ch:quota} the Supabase quota mitigation strategy.
+Chapter~\ref{ch:adr} consolidates the architecture decision records.
+Chapters~\ref{ch:bp}--\ref{ch:future} close the report with engineering practices,
+limitations, future improvements, and conclusions.

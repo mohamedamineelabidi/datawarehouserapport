@@ -1,0 +1,73 @@
+\chapter{Deployment and Infrastructure}
+\label{ch:deploy}
+
+The project ships with a complete local stack defined in \texttt{docker-compose.yml} plus two
+custom Dockerfiles. There is no Kubernetes, no Kafka, no Spark --- explicitly so, in keeping
+with the modular monolith principle.
+
+\section{Services}
+
+\begin{table}[H]
+\centering
+\caption{Services exposed by \texttt{docker-compose.yml}.}
+\label{tab:services}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llcX}
+\toprule
+\textbf{Service} & \textbf{Image} & \textbf{Port} & \textbf{Purpose} \\
+\midrule
+\texttt{fastapi}             & \texttt{python:3.11-slim}  & 8000  & Backend API. \\
+\texttt{frontend}            & \texttt{node:20}           & 5173  & React dev server (Vite). \\
+\texttt{airflow-webserver}   & \texttt{Dockerfile.airflow}& 8080  & Airflow UI. \\
+\texttt{airflow-scheduler}   & \texttt{Dockerfile.airflow}& ---   & Task scheduler. \\
+\texttt{airflow-db}          & \texttt{postgres:15}       & ---   & Airflow metadata. \\
+\texttt{redis}               & \texttt{redis:7}           & 6379  & Cache. \\
+\texttt{studio}              & \texttt{supabase/studio}   & 54323 & Local Supabase UI. \\
+\texttt{kong}                & \texttt{kong:3.9.1}        & 54321 & Local Supabase gateway. \\
+\texttt{db}                  & \texttt{supabase/postgres} & 54322 & PostgreSQL + pgvector. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Configuration}
+
+All configuration is environment-driven. Notable variables:
+
+\begin{table}[H]
+\centering
+\caption{Notable environment variables.}
+\label{tab:env}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Variable} & \textbf{Notes} \\
+\midrule
+\texttt{SUPABASE\_URL}, \texttt{SUPABASE\_KEY} & Service-role key, server-side only. \\
+\texttt{DATABASE\_MODE}                        & \texttt{supabase} or \texttt{local}. \\
+\texttt{JWT\_SECRET\_KEY}, \texttt{JWT\_EXPIRE\_MINUTES} & Required in production. \\
+\texttt{REDIS\_URL}                            & Defaults to \texttt{redis://redis:6379/0}. \\
+\texttt{SBERT\_MODEL}                          & \texttt{all-MiniLM-L6-v2}. \\
+\texttt{SPACY\_MODEL}                          & \texttt{fr\_core\_news\_md}. \\
+\texttt{ADZUNA\_*}, \texttt{JSEARCH\_*}, \texttt{FRANCE\_TRAVAIL\_*} & Optional per source. \\
+\texttt{VITE\_API\_BASE\_URL}                  & \texttt{http://localhost:8000/api/v1}. \\
+\texttt{CORS\_ALLOWED\_ORIGINS}                & Comma-separated whitelist. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Deployment Considerations}
+
+\begin{itemize}
+  \item \textbf{Local development:} \texttt{docker compose up} brings the entire stack
+        online, including a local Supabase. Migrations are applied through
+        \texttt{scripts/apply\_sql\_to\_supabase.ps1}.
+  \item \textbf{Cloud development:} Supabase Cloud is used as the operational database during
+        active development.
+  \item \textbf{Analytics path:} for BI and demo resilience, the operational dataset can be
+        exported to a local PostgreSQL via \texttt{scripts/migrate\_supabase\_to\_local.ps1}.
+  \item \textbf{Production:} the same Docker images can be deployed on a single VM. The only
+        stateful service that requires careful operation is PostgreSQL itself; everything
+        else is rebuildable.
+\end{itemize}
+
+\placeholderfig{docker-compose}{Output of \texttt{docker compose ps} on a freshly started stack, showing FastAPI, Vite, Airflow, Redis and the local Supabase services.}{fig:compose}

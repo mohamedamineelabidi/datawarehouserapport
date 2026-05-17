@@ -1,0 +1,156 @@
+% =============================================================================
+%  Job Intelligent — Academic Project Report
+%  Compile with: pdflatex -shell-escape main.tex  (run twice for TOC)
+%               bibtex main && pdflatex main && pdflatex main
+% =============================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ---------- Encoding & language ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Geometry ----------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- Graphics ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\graphicspath{{figures/}}
+
+% ---------- Tables ----------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+
+% ---------- Math ----------
+\usepackage{amsmath,amssymb}
+
+% ---------- Colors & boxes ----------
+\usepackage{xcolor}
+\definecolor{primary}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{2E86AB}
+\definecolor{soft}{HTML}{F2F6FA}
+\definecolor{codebg}{HTML}{F7F7F9}
+\definecolor{rule}{HTML}{C9D6E2}
+
+\usepackage[most]{tcolorbox}
+\tcbset{
+  colback=soft,
+  colframe=accent,
+  arc=2mm,
+  boxrule=0.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt
+}
+
+% ---------- Headers & footers ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\small\itshape Job Intelligent}
+\fancyhead[R]{\small\itshape \leftmark}
+\fancyfoot[C]{\thepage}
+
+% ---------- Chapter title formatting ----------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\color{primary}}
+  {\chaptertitlename\ \thechapter}{18pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\titleformat{\section}{\Large\bfseries\color{primary}}{\thesection}{1em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{1em}{}
+
+% ---------- Code listings ----------
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rule},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keywordstyle=\color{primary}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{accent}
+}
+
+% ---------- Hyperlinks ----------
+\usepackage[hidelinks,colorlinks=true,linkcolor=primary,urlcolor=accent,citecolor=accent]{hyperref}
+
+% ---------- Caption styling ----------
+\usepackage[font=small,labelfont={bf,color=primary},textfont=it]{caption}
+
+% ---------- Bibliography ----------
+\usepackage[backend=bibtex,style=ieee,sorting=none]{biblatex}
+\addbibresource{references.bib}
+
+% ---------- Placeholder figure helper ----------
+\newcommand{\placeholderfig}[3]{%
+  % #1 = filename (without extension), #2 = caption, #3 = label
+  \begin{figure}[H]
+    \centering
+    \fbox{\begin{minipage}[c][6cm][c]{0.85\textwidth}
+      \centering
+      \textit{\color{gray}[Placeholder] Replace with \texttt{figures/#1.png}}\\[6pt]
+      \small\color{gray} #2
+    \end{minipage}}
+    % Uncomment the next line and remove the fbox block once you add the image:
+    % \includegraphics[width=0.85\textwidth]{#1}
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+}
+
+% =============================================================================
+\begin{document}
+
+% ---------- Title page ----------
+\input{sections/00_titlepage.tex}
+
+% ---------- Front matter ----------
+\pagenumbering{roman}
+\input{sections/01_abstract.tex}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+% ---------- Chapters ----------
+\input{sections/02_introduction.tex}
+\input{sections/03_objectives_scope.tex}
+\input{sections/04_global_architecture.tex}
+\input{sections/05_data_architecture.tex}
+\input{sections/06_database_design.tex}
+\input{sections/07_backend.tex}
+\input{sections/08_frontend.tex}
+\input{sections/09_ai_matching.tex}
+\input{sections/10_etl_pipeline.tex}
+\input{sections/11_analytics_powerbi.tex}
+\input{sections/12_deployment.tex}
+\input{sections/13_supabase_quota.tex}
+\input{sections/14_adrs.tex}
+\input{sections/15_best_practices.tex}
+\input{sections/16_limitations_future.tex}
+\input{sections/17_conclusion.tex}
+
+% ---------- Back matter ----------
+\printbibliography[heading=bibintoc,title={References}]
+
+\appendix
+\input{sections/A_appendix.tex}
+
+\end{document}

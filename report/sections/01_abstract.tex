@@ -1,0 +1,29 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\textbf{Job Intelligent} is an AI-powered SaaS platform dedicated to the data-jobs market. It centralizes
+offers from public job APIs (Adzuna, JSearch, France Travail) and complementary Scrapy spiders
+(Rekrute, Emploi.ma), normalizes them through a strict \emph{Bronze\,$\rightarrow$\,Silver\,$\rightarrow$\,Gold}
+medallion data architecture, and produces analytical, matching-ready datasets enriched with
+sentence-level embeddings.
+
+The platform is implemented as a modular monolith built on \textbf{Supabase / PostgreSQL 15} with
+the \texttt{pgvector} extension, a \textbf{FastAPI} backend, a \textbf{React + TypeScript} single-page
+application, an \textbf{Apache Airflow} ETL orchestrator, and a \textbf{Power BI} analytical layer.
+Semantic similarity is computed entirely inside the database using HNSW indexes on 384-dimensional
+\textbf{Sentence-BERT} embeddings, and a four-signal scoring engine (skills, embedding,
+seniority, location) produces explainable recommendations together with a personalized
+\emph{skill-gap} analysis.
+
+This report documents the engineering decisions behind the platform: the medallion data model,
+the source-agnostic ingestion contract, the vector-search strategy, the layered backend, the
+typed frontend, the BI semantic model, and the cost-control strategy used to keep operational
+and analytical workloads on separate paths within the Supabase free tier. The contribution lies
+not in any individual component but in their \emph{disciplined integration} into a reproducible,
+explainable, and academically defensible artefact.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Data Warehouse, Medallion Architecture, ETL, NLP, Sentence Embeddings,
+pgvector, Semantic Search, Recommendation Systems, FastAPI, React, Power BI, Supabase, Airflow.
+
+\cleardoublepage

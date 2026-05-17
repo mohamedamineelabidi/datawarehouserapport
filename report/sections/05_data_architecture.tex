@@ -1,0 +1,83 @@
+\chapter{Data Architecture}
+\label{ch:data}
+
+The data platform follows the \textbf{medallion} (multi-hop) layering popularised in the
+lakehouse community~\cite{medallion}. It maps cleanly onto a relational store such as
+PostgreSQL when each tier is materialised as its own table and the transitions between tiers
+are codified as ETL jobs.
+
+\placeholderfig{medallion-architecture}{Bronze, Silver, Gold medallion architecture: raw immutable ingestion (Bronze), validated and normalized offers (Silver), enriched and embedded analytical layer (Gold), and the materialized views consumed by Power BI.}{fig:medallion}
+
+\section{Bronze --- \texttt{raw\_job\_offers}}
+
+The Bronze layer stores every record exactly as received from each source. The \texttt{raw\_json}
+column preserves the full original payload as \texttt{JSONB} so that downstream transformations
+are always reproducible.
+
+\begin{itemize}
+  \item \textbf{Immutability.} Rows are never modified after insertion. Re-ingestion of an
+        existing offer is implemented as an upsert that sets \texttt{processed = false},
+        allowing the Silver job to re-run on it.
+  \item \textbf{Deduplication key.} \texttt{(source\_id, external\_id)} is unique by constraint;
+        \texttt{external\_id} is mandatory for every source.
+  \item \textbf{Indexing.} A partial B-tree index on \texttt{processed = false} keeps
+        incremental processing cheap.
+\end{itemize}
+
+\section{Silver --- \texttt{job\_offers}}
+
+The Silver layer is the first place where the data is trustworthy. It contains validated,
+normalized, and filtered offers in a stable schema. The transformations applied are listed in
+Table~\ref{tab:silvertx}.
+
+\begin{table}[H]
+\centering
+\caption{Transformations applied during the Silver stage.}
+\label{tab:silvertx}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{\#} & \textbf{Step} & \textbf{Implementation} \\
+\midrule
+1 & Schema validation             & Pydantic models (\texttt{etl/validation.py}) \\
+2 & Skill extraction              & spaCy \texttt{fr\_core\_news\_md} + pattern matching \\
+3 & Skill normalization           & Alias dictionary (\texttt{etl/skills\_canonical.json}) \\
+4 & Data-domain filtering         & Regex on data-related keywords (\texttt{etl/transform.py}) \\
+5 & Contract normalization        & 20+ aliases $\rightarrow$ \{CDI, CDD, Freelance, Stage, Alternance, Autre\} \\
+6 & Cross-source deduplication    & Jaccard similarity on \texttt{title + company} \\
+7 & Taxonomy classification       & data\_engineering / data\_science / ML / analytics / cloud / devops / other \\
+8 & Quality checks                & NULL-rate, array-length, outliers (\texttt{quality\_checks.py}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Gold --- \texttt{dw\_job\_offers}}
+
+The Gold layer is the \emph{analytical and matching-ready} representation. It carries the
+embedding vector, the standardized title, the seniority level, the tech stack, a demand score,
+and a cross-source dedup key.
+
+\begin{itemize}
+  \item \textbf{Embedding generation.} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert}
+        with 384 dimensions. Input template:
+        \texttt{"\{title\}. \{description\}. Skills: \{tech\_stack\_joined\}"}.
+  \item \textbf{Seniority inference} from years requirements and lexical cues.
+  \item \textbf{Demand score} from skill-frequency aggregations.
+  \item \textbf{HNSW index}~\cite{hnsw} on \texttt{embedding} with \texttt{vector\_cosine\_ops},
+        $m = 16$, $\text{ef\_construction} = 64$, giving sub-second approximate nearest-neighbour search.
+\end{itemize}
+
+\section{Why This Matters}
+
+\begin{tcolorbox}[title=\textbf{Key insight}]
+The three-tier separation is not a stylistic choice --- it imposes contracts that make the
+pipeline \emph{debuggable} and \emph{reproducible}. Any malformed source row is captured in
+Bronze rather than silently dropped. Any business-rule change (e.g., a new contract alias)
+is replayed by truncating Silver and re-running the Silver job, without re-scraping. Any
+change to the embedding model is replayed by truncating Gold and re-running the Gold job,
+without touching Silver. Analytical queries only touch Gold and the materialized views, so
+OLTP latency is unaffected by BI workloads.
+\end{tcolorbox}
+
+This is essentially lakehouse thinking applied inside an OLTP database, which suits a project
+of this size far better than introducing a separate data lake.

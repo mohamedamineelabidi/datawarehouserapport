@@ -1,0 +1,71 @@
+\chapter{ETL / ELT Pipeline}
+\label{ch:etl}
+
+The data platform is orchestrated by a single Airflow DAG,
+\texttt{airflow/dags/job\_etl\_dag.py}, scheduled every six hours with \texttt{catchup=False}
+and \texttt{max\_active\_runs=1}. Stages are deterministic, idempotent, and each one logs to
+\texttt{pipeline\_runs}.
+
+\section{Stage Map}
+
+\begin{table}[H]
+\centering
+\caption{Pipeline stages and their inputs/outputs.}
+\label{tab:stages}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Stage} & \textbf{Module} & \textbf{Input $\rightarrow$ Output} \\
+\midrule
+Scrape / fetch  & \texttt{ingestion/api\_clients/*}, \texttt{spiders/*} & External sources $\rightarrow$ normalized \texttt{JobItem} \\
+Ingest          & \texttt{etl/ingest.py}     & \texttt{JobItem} $\rightarrow$ \texttt{raw\_job\_offers} (Bronze, upsert) \\
+Transform       & \texttt{etl/transform.py}  & Bronze $\rightarrow$ \texttt{job\_offers} (Silver) \\
+Enrich          & \texttt{etl/enrich.py}     & Silver $\rightarrow$ \texttt{dw\_job\_offers} (Gold) \\
+Refresh         & \texttt{refresh\_all\_analytics\_views()} & Gold $\rightarrow$ 5 materialized views \\
+Summary         & \texttt{etl/monitoring.py} & Each stage $\rightarrow$ row in \texttt{pipeline\_runs} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\placeholderfig{airflow-dag}{Airflow UI showing the \texttt{job\_etl\_dag} graph view with the stages: \texttt{fetch} $\rightarrow$ \texttt{ingest} $\rightarrow$ \texttt{transform} $\rightarrow$ \texttt{enrich} $\rightarrow$ \texttt{refresh\_views} $\rightarrow$ \texttt{summary}.}{fig:airflow}
+
+\section{Ingestion Contract}
+
+Every source --- API client or Scrapy spider --- must yield records that conform to the shared
+\texttt{JobItem} schema with the following mandatory fields:
+
+\begin{center}
+\texttt{external\_id, title, company, location, description, contract\_type, url, published\_at}
+\end{center}
+
+\texttt{external\_id} is the deduplication key. API keys for Adzuna, JSearch, and France
+Travail are read from environment variables. Scrapy spiders run as \textbf{subprocesses}
+invoked from Airflow tasks rather than imported directly, because the Twisted reactor cannot
+be safely shared with Airflow workers.
+
+\section{Transformation}
+
+The Silver transformation is the most logic-heavy step. It applies, in order: Pydantic
+validation, skill extraction, skill normalization against the canonical dictionary, data-domain
+filtering, cross-source deduplication via Jaccard similarity, contract type normalization,
+taxonomy classification and post-transform quality checks.
+
+A Bronze row that fails validation is left with \texttt{processed = false} and a corresponding
+error in \texttt{pipeline\_runs}, so transient failures can be retried later \emph{without}
+re-scraping.
+
+\section{Enrichment}
+
+Enrichment generates the embedding, infers seniority, normalizes the title, computes the
+demand score, and computes a cross-source dedup key. Embeddings are produced in batches and
+written in a single \texttt{upsert} to keep round-trips to the database minimal.
+
+\section{Observability}
+
+\texttt{pipeline\_runs} records \texttt{pipeline\_name}, \texttt{stage}, \texttt{status},
+\texttt{row\_count}, \texttt{duration\_ms}, \texttt{error\_message}, and a \texttt{metadata}
+JSONB column for stage-specific context (batch size, embedding model name, etc.). This makes
+it possible to plot the entire pipeline's behaviour on a timeline and to wire a Power BI page
+dedicated to data quality.
+
+\placeholderfig{pipeline-runs}{Sample plot from the \texttt{pipeline\_runs} table: per-stage duration and row count over the last week, illustrating that every Airflow run is fully traceable end-to-end.}{fig:pipelineruns}

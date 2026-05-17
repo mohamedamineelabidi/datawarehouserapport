@@ -1,0 +1,50 @@
+\chapter{Supabase Quota and Professional Mitigation Strategy}
+\label{ch:quota}
+
+Supabase Cloud~\cite{supabase} was selected as the operational database because it bundles
+managed PostgreSQL 15, \texttt{pgvector}, authentication, storage, and an admin UI under a
+single free tier --- an ideal substrate for a portfolio / academic project that must remain
+reproducible at zero cost.
+
+The Free Plan imposes two operational constraints relevant to a data-intensive product:
+
+\begin{itemize}
+  \item A monthly \textbf{egress quota}, beyond which the project is throttled.
+  \item \textbf{Connection limits} and quiescence policies that make heavy analytical
+        workloads (Power BI DirectQuery, large CSV pulls) undesirable from the same project.
+\end{itemize}
+
+These constraints are not weaknesses of the platform --- they are normal cost-control limits
+of any managed database --- and they have driven a set of deliberate engineering decisions:
+
+\begin{enumerate}
+  \item \textbf{Field selection over \texttt{SELECT *}.} Every repository explicitly lists
+        the columns it needs. Vector columns are excluded from list responses to avoid
+        transferring 384-dimensional arrays unnecessarily.
+  \item \textbf{Server-side similarity ranking.} Vector ranking happens inside PostgreSQL via
+        the \texttt{match\_job\_offers} and \texttt{semantic\_search\_jobs} RPCs, so the
+        backend only receives an ordered list of \texttt{(id, score)} rows.
+  \item \textbf{Pagination by default.} All list endpoints are paginated; the maximum page
+        size is bounded.
+  \item \textbf{Redis caching} of read-heavy endpoints. Recommendations are cached per
+        candidate with a short TTL; semantic search results are cached per query.
+  \item \textbf{Materialized views for analytics.} The five \texttt{mv\_*} views pre-aggregate
+        the data so neither the backend nor BI tools have to scan raw rows for every chart.
+  \item \textbf{Decoupled analytical path.} Power BI does \emph{not} query the operational
+        Supabase project directly. Instead:
+        \begin{itemize}
+          \item The Gold layer is mirrored to a \textbf{local PostgreSQL} snapshot
+                (\texttt{scripts/migrate\_supabase\_to\_local.ps1}).
+          \item Or the materialized views are exported to CSV
+                (\texttt{powerbi/export\_to\_csv.py}).
+          \item Power BI connects to either of those, keeping analytical egress at zero.
+        \end{itemize}
+\end{enumerate}
+
+\placeholderfig{quota-strategy}{Two-path deployment: the operational path (frontend $\rightarrow$ backend $\rightarrow$ Supabase) is kept strictly separate from the analytical path (Gold $\rightarrow$ local PostgreSQL / CSV $\rightarrow$ Power BI).}{fig:quota}
+
+\begin{tcolorbox}[title=\textbf{Engineering takeaway}]
+The result is a deployment where the production-like operational database remains responsive
+\emph{even when} a demo or a dashboard refresh is happening in parallel --- a property that any
+real SaaS platform would have to engineer regardless of the underlying provider.
+\end{tcolorbox}

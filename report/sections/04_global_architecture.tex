@@ -1,0 +1,63 @@
+\chapter{Global Architecture}
+\label{ch:globalarch}
+
+\section{Architectural Style}
+
+Job Intelligent is implemented as a \textbf{modular monolith}, in which clearly bounded modules
+communicate either through in-process imports (AI services consumed by the backend) or through
+the database (ETL writes, backend reads). There is no inter-service network call inside the
+platform, which keeps operational complexity low while preserving clean module boundaries.
+
+\placeholderfig{global-architecture}{Global architecture of Job Intelligent: ingestion sources, ETL orchestration with Airflow, Supabase/PostgreSQL with pgvector, FastAPI backend, React SPA, Redis cache, and the analytical path feeding Power BI.}{fig:globalarch}
+
+Figure~\ref{fig:globalarch} shows the end-to-end data flow. Three properties of this
+architecture are worth highlighting:
+
+\begin{enumerate}
+  \item \textbf{The database is the single source of truth.} Redis is strictly a cache;
+        every cached value can be rebuilt from the database. The frontend never touches the
+        database directly.
+  \item \textbf{AI services are imported as a library}, not exposed as a separate API. This
+        avoids the operational overhead of an additional service while keeping AI logic
+        isolated in its own Python package (\texttt{ai\_services/}).
+  \item \textbf{The analytical path is intentionally separated} from the operational path.
+        Power BI consumes either a local PostgreSQL snapshot or CSV exports of the Gold layer,
+        never the live Supabase project, so analytical refreshes do not impact application
+        latency or egress.
+\end{enumerate}
+
+\section{Logical Layers}
+
+Table~\ref{tab:layers} maps each logical layer to its responsibility and the main technologies
+involved.
+
+\begin{table}[H]
+\centering
+\caption{Logical layers and main technologies.}
+\label{tab:layers}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+\textbf{Layer} & \textbf{Responsibility} & \textbf{Stack} \\
+\midrule
+Sources         & External job APIs and HTML sources                   & Adzuna, JSearch, France Travail, Rekrute, Emploi.ma \\
+Ingestion       & Normalize sources to a shared \texttt{JobItem}        & Python clients, Scrapy spiders \\
+Orchestration   & Schedule, retry, observe                              & Apache Airflow (LocalExecutor)~\cite{airflow} \\
+Data warehouse  & Bronze / Silver / Gold + analytics views             & PostgreSQL 15, \texttt{pgvector}~\cite{pgvector} \\
+AI services     & Embeddings, scoring, explanation, CV parsing          & Sentence-BERT, spaCy~\cite{sbert,spacy} \\
+Backend         & REST API \texttt{/api/v1} (router/service/repository) & FastAPI, Pydantic v2~\cite{fastapi} \\
+Cache           & Hot-read caching for recommendations / search         & Redis 7 \\
+Frontend        & Candidate-facing SPA                                  & React 18 + TypeScript + Vite~\cite{react} \\
+BI / Analytics  & Semantic model + dashboards                           & Power BI Desktop / Service~\cite{powerbi} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Component View}
+
+\placeholderfig{component-diagram}{Component-level view: routers depend on services, services depend on repositories, repositories on Supabase. The AI services module is imported by services. ETL writes to Bronze/Silver/Gold; backend reads from Silver/Gold and the materialized views.}{fig:components}
+
+The component view in Figure~\ref{fig:components} makes the boundary discipline explicit:
+routers never query the database, services know nothing about HTTP, and repositories never
+raise HTTP exceptions. This is the discipline that allows each layer to be tested ---
+and replaced --- in isolation.

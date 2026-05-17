@@ -1,0 +1,82 @@
+\chapter{Frontend Architecture}
+\label{ch:frontend}
+
+The frontend lives under \texttt{frontend/} and is a \textbf{React 18 + TypeScript (strict) +
+Vite} single-page application~\cite{react}. It is intentionally a thin client: it owns no
+business rules, only presentation, navigation, and ephemeral UI state.
+
+\section{Pages}
+
+\begin{table}[H]
+\centering
+\caption{Pages exposed by the SPA.}
+\label{tab:pages}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Page} & \textbf{Route} & \textbf{State} \\
+\midrule
+Landing          & \texttt{/}                & Public marketing page. \\
+Register         & \texttt{/register}        & Public form. \\
+Login            & \texttt{/login}           & Public form; sets JWT in Zustand. \\
+Dashboard        & \texttt{/dashboard}       & KPI cards with animated counters. \\
+Job Search       & \texttt{/jobs}            & Paginated listing, filters, debounced search. \\
+Job Detail       & \texttt{/jobs/:id}        & Single offer, save action. \\
+Recommendations  & \texttt{/recommendations} & Score ring, matched / missing skills. \\
+Skill Gap        & \texttt{/skill-gap}       & Ranked missing skills with priority. \\
+Profile          & \texttt{/profile}         & Profile CRUD + CV upload. \\
+Saved Jobs       & \texttt{/saved-jobs}      & Saved offers list. \\
+Admin            & \texttt{/admin/*}         & Scaffolded; partial live-data wiring. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\placeholderfig{dashboard}{Candidate Dashboard with KPI cards (animated counters) summarising profile coverage, saved jobs, and recommendations.}{fig:dashboard}
+
+\placeholderfig{job-search}{Job Search page with debounced search, filter panel (contract, location, seniority), and paginated job cards.}{fig:jobsearch}
+
+\section{Components, Hooks, Stores}
+
+\begin{itemize}
+  \item \textbf{Components} (\texttt{frontend/src/components/}): \texttt{JobCard},
+        \texttt{MatchScore}, \texttt{SkillBadge}, \texttt{FilterPanel}, \texttt{SearchBar},
+        \texttt{Pagination}, \texttt{PageSkeleton}, \texttt{EmptyState}, \texttt{ErrorBoundary},
+        \texttt{ProtectedRoute}, \texttt{AdminRoute}, plus Shadcn UI primitives.
+  \item \textbf{Hooks} --- one hook per domain operation, all using \textbf{TanStack Query}:
+        \texttt{useJobs}, \texttt{useJob}, \texttt{useSaveJob}, \texttt{useUnsaveJob},
+        \texttt{useRecommendations}, \texttt{useSkillGap}, \texttt{useSavedJobs},
+        \texttt{useSemanticSearch}, \texttt{useAuth}, \texttt{useDebounce}, \texttt{useCountUp}.
+        Query keys are stable: \texttt{["jobs", filters]}, \texttt{["job", id]}, etc.
+  \item \textbf{Stores} with \textbf{Zustand}: \texttt{auth.store} (token, user, hydration
+        from \texttt{localStorage}), \texttt{theme.store} (light/dark),
+        \texttt{filters.store} (job-search filter state).
+  \item \textbf{Services}: a single \texttt{api-client.ts} injects the JWT, normalizes errors,
+        and handles \texttt{401} $\rightarrow$ logout. Per-domain modules (\texttt{auth},
+        \texttt{jobs}, \texttt{candidates}, \texttt{recommendations}) call it.
+\end{itemize}
+
+\section{UI and UX Choices}
+
+\begin{itemize}
+  \item \textbf{Tailwind CSS} as the only styling system, with the \texttt{dark:} variant
+        backed by the Zustand theme store.
+  \item \textbf{Shadcn UI} for accessible Radix-based primitives, avoiding the cost of a
+        custom component library.
+  \item \textbf{Framer Motion} for page-level transitions and animated KPI counters.
+  \item \textbf{Sonner} toasts for non-blocking notifications.
+  \item Every page handles three explicit states --- \emph{loading}, \emph{error},
+        \emph{empty} --- consistently across the codebase.
+\end{itemize}
+
+\placeholderfig{recommendations}{Personalized recommendations page: a ranked list of offers with a circular match-score, the matched and missing skills, and a per-card score breakdown.}{fig:recs}
+
+The Recommendations page (Figure~\ref{fig:recs}) is the visual centrepiece of the product. It
+displays the explainable score breakdown produced by the matching engine described in
+Chapter~\ref{ch:ai}.
+
+\section{Data Contract}
+
+All API calls are typed against interfaces declared in \texttt{frontend/src/types/index.ts}
+(\texttt{Job}, \texttt{CandidateProfile}, \texttt{Recommendation},
+\texttt{PaginatedResponse<T>}, \ldots). The strict TypeScript configuration prevents
+\texttt{any} from leaking out of the API boundary, making cross-stack refactors tractable.
