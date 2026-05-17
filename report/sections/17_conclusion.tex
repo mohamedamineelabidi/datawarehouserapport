@@ -1,24 +1,10 @@
-\chapter{Conclusion}
+﻿\chapter{Conclusion}
 \label{ch:conclusion}
 
-Job Intelligent is a complete, opinionated implementation of an AI-driven job-matching
-platform for data professionals. Its technical value lies in the \emph{disciplined integration}
-of well-understood components --- Sentence-BERT, \texttt{pgvector}, FastAPI, React, Airflow,
-Supabase --- into a coherent medallion pipeline that is both reproducible and explainable.
+Job Intelligent est une implémentation complète et opinionée d'une plateforme de mise en relation d'emplois pilotée par l'IA, dédiée aux professionnels de la donnée. Sa valeur technique réside dans l'\emph{intégration disciplinée} de composants bien maîtrisés --- Sentence-BERT, \texttt{pgvector}, FastAPI, React, Airflow, Supabase --- au sein d'un pipeline médaillon cohérent, à la fois reproductible et explicable.
 
-From a \textbf{business} perspective, the project demonstrates that a credible AI SaaS MVP can
-be built and operated within the constraints of a managed free tier, provided that analytical
-and operational workloads are kept on separate paths and that egress is treated as a
-first-class engineering concern.
+D'un point de vue \textbf{métier}, le projet démontre qu'un MVP IA SaaS crédible peut être construit et opéré dans les contraintes d'un plan gratuit managé, à condition que les charges analytiques et opérationnelles soient maintenues sur des chemins séparés et que l'egress soit traité comme une préoccupation d'ingénierie de premier ordre.
 
-From a \textbf{learning} perspective, the project exercises the full spectrum of modern data
-engineering: source-agnostic ingestion, medallion modelling, NLP-based enrichment, vector
-search co-located with relational data, layered backend design, typed frontend development,
-BI semantic modelling, and orchestration with observability.
+D'un point de vue \textbf{pédagogique}, le projet mobilise le spectre complet de l'ingénierie des données moderne : ingestion agnostique à la source, modélisation médaillon, enrichissement par NLP, recherche vectorielle co-localisée avec les données relationnelles, conception backend en couches, développement frontend typé, modélisation sémantique BI et orchestration avec observabilité.
 
-The platform is not finished --- several improvements remain in the backlog --- but it is
-\emph{structured to evolve}. The boundaries between Bronze / Silver / Gold, between
-router / service / repository, between operational and analytical paths, and between code and
-configuration are all deliberate and respected. That is what makes the next iteration
-tractable, and that, more than any single feature, is the contribution this report intends to
-document.
+La plateforme n'est pas achevée --- plusieurs améliorations restent dans le backlog --- mais elle est \emph{structurée pour évoluer}. Les frontières entre Bronze / Silver / Gold, entre routeur / service / dépôt, entre chemins opérationnel et analytique, et entre code et configuration sont toutes délibérées et respectées. C'est précisément ce qui rend la prochaine itération praticable, et c'est là, plus qu'une fonctionnalité isolée, la contribution que ce rapport entend documenter.

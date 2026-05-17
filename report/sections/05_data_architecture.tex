@@ -1,83 +1,58 @@
-\chapter{Data Architecture}
+﻿\chapter{Architecture des Données}
 \label{ch:data}
 
-The data platform follows the \textbf{medallion} (multi-hop) layering popularised in the
-lakehouse community~\cite{medallion}. It maps cleanly onto a relational store such as
-PostgreSQL when each tier is materialised as its own table and the transitions between tiers
-are codified as ETL jobs.
+La plateforme de données suit la stratification \textbf{médaillon} (multi-saut) popularisée dans la communauté Lakehouse~\cite{medallion}. Elle se transpose naturellement sur un moteur relationnel tel que PostgreSQL, chaque niveau étant matérialisé comme sa propre table et les transitions entre niveaux étant codifiées sous forme de jobs ETL.
 
-\placeholderfig{medallion-architecture}{Bronze, Silver, Gold medallion architecture: raw immutable ingestion (Bronze), validated and normalized offers (Silver), enriched and embedded analytical layer (Gold), and the materialized views consumed by Power BI.}{fig:medallion}
+\placeholderfig{medallion-architecture}{Architecture médaillon Bronze, Silver, Gold : ingestion brute immuable (Bronze), offres validées et normalisées (Silver), couche analytique enrichie avec embeddings (Gold), et les vues matérialisées consommées par Power BI.}{fig:medallion}
 
 \section{Bronze --- \texttt{raw\_job\_offers}}
 
-The Bronze layer stores every record exactly as received from each source. The \texttt{raw\_json}
-column preserves the full original payload as \texttt{JSONB} so that downstream transformations
-are always reproducible.
+La couche Bronze stocke chaque enregistrement exactement tel que reçu depuis chaque source. La colonne \texttt{raw\_json} préserve l'intégralité du payload d'origine au format \texttt{JSONB}, de sorte que les transformations en aval sont toujours reproductibles.
 
 \begin{itemize}
-  \item \textbf{Immutability.} Rows are never modified after insertion. Re-ingestion of an
-        existing offer is implemented as an upsert that sets \texttt{processed = false},
-        allowing the Silver job to re-run on it.
-  \item \textbf{Deduplication key.} \texttt{(source\_id, external\_id)} is unique by constraint;
-        \texttt{external\_id} is mandatory for every source.
-  \item \textbf{Indexing.} A partial B-tree index on \texttt{processed = false} keeps
-        incremental processing cheap.
+  \item \textbf{Immuabilité.} Les lignes ne sont jamais modifiées après insertion. La ré-ingestion d'une offre existante est implémentée comme un upsert qui positionne \texttt{processed = false}, permettant au job Silver de la retraiter.
+  \item \textbf{Clé de déduplication.} \texttt{(source\_id, external\_id)} est unique par contrainte ; \texttt{external\_id} est obligatoire pour toute source.
+  \item \textbf{Indexation.} Un index B-tree partiel sur \texttt{processed = false} maintient le traitement incrémental à faible coût.
 \end{itemize}
 
 \section{Silver --- \texttt{job\_offers}}
 
-The Silver layer is the first place where the data is trustworthy. It contains validated,
-normalized, and filtered offers in a stable schema. The transformations applied are listed in
-Table~\ref{tab:silvertx}.
+La couche Silver est le premier niveau où la donnée est fiable. Elle contient des offres validées, normalisées et filtrées dans un schéma stable. Les transformations appliquées sont listées dans le tableau~\ref{tab:silvertx}.
 
 \begin{table}[H]
 \centering
-\caption{Transformations applied during the Silver stage.}
+\caption{Transformations appliquées lors de l'étape Silver.}
 \label{tab:silvertx}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{\#} & \textbf{Step} & \textbf{Implementation} \\
+\textbf{\#} & \textbf{Étape} & \textbf{Implémentation} \\
 \midrule
-1 & Schema validation             & Pydantic models (\texttt{etl/validation.py}) \\
-2 & Skill extraction              & spaCy \texttt{fr\_core\_news\_md} + pattern matching \\
-3 & Skill normalization           & Alias dictionary (\texttt{etl/skills\_canonical.json}) \\
-4 & Data-domain filtering         & Regex on data-related keywords (\texttt{etl/transform.py}) \\
-5 & Contract normalization        & 20+ aliases $\rightarrow$ \{CDI, CDD, Freelance, Stage, Alternance, Autre\} \\
-6 & Cross-source deduplication    & Jaccard similarity on \texttt{title + company} \\
-7 & Taxonomy classification       & data\_engineering / data\_science / ML / analytics / cloud / devops / other \\
-8 & Quality checks                & NULL-rate, array-length, outliers (\texttt{quality\_checks.py}) \\
+1 & Validation du schéma           & Modèles Pydantic (\texttt{etl/validation.py}) \\
+2 & Extraction des compétences     & spaCy \texttt{fr\_core\_news\_md} + correspondance de patterns \\
+3 & Normalisation des compétences  & Dictionnaire d'alias (\texttt{etl/skills\_canonical.json}) \\
+4 & Filtrage par domaine data      & Regex sur mots-clés liés à la donnée (\texttt{etl/transform.py}) \\
+5 & Normalisation du type de contrat & 20+ alias $\rightarrow$ \{CDI, CDD, Freelance, Stage, Alternance, Autre\} \\
+6 & Déduplication inter-sources    & Similarité Jaccard sur \texttt{titre + entreprise} \\
+7 & Classification taxonomique     & data\_engineering / data\_science / ML / analytics / cloud / devops / autre \\
+8 & Contrôles qualité              & Taux de NULL, longueur des tableaux, valeurs aberrantes (\texttt{quality\_checks.py}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Gold --- \texttt{dw\_job\_offers}}
 
-The Gold layer is the \emph{analytical and matching-ready} representation. It carries the
-embedding vector, the standardized title, the seniority level, the tech stack, a demand score,
-and a cross-source dedup key.
+La couche Gold est la représentation \emph{analytique et prête à la mise en correspondance}. Elle porte le vecteur d'embedding, le titre standardisé, le niveau de séniorité, la stack technique, un score de demande et une clé de dédup inter-sources.
 
 \begin{itemize}
-  \item \textbf{Embedding generation.} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert}
-        with 384 dimensions. Input template:
-        \texttt{"\{title\}. \{description\}. Skills: \{tech\_stack\_joined\}"}.
-  \item \textbf{Seniority inference} from years requirements and lexical cues.
-  \item \textbf{Demand score} from skill-frequency aggregations.
-  \item \textbf{HNSW index}~\cite{hnsw} on \texttt{embedding} with \texttt{vector\_cosine\_ops},
-        $m = 16$, $\text{ef\_construction} = 64$, giving sub-second approximate nearest-neighbour search.
+  \item \textbf{Génération des embeddings.} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert} sur 384 dimensions. Modèle de texte d'entrée : \texttt{"\{titre\}. \{description\}. Compétences : \{stack\_technique\}"}.
+  \item \textbf{Inférence de la séniorité} à partir des années d'expérience requises et d'indices lexicaux.
+  \item \textbf{Score de demande} calculé à partir des agrégations de fréquence de compétences.
+  \item \textbf{Index HNSW}~\cite{hnsw} sur \texttt{embedding} avec \texttt{vector\_cosine\_ops}, $m = 16$, $\text{ef\_construction} = 64$, offrant une recherche approximative du plus proche voisin en moins d'une seconde.
 \end{itemize}
 
-\section{Why This Matters}
+\section{Pourquoi Cette Approche est Essentielle}
 
-\begin{tcolorbox}[title=\textbf{Key insight}]
-The three-tier separation is not a stylistic choice --- it imposes contracts that make the
-pipeline \emph{debuggable} and \emph{reproducible}. Any malformed source row is captured in
-Bronze rather than silently dropped. Any business-rule change (e.g., a new contract alias)
-is replayed by truncating Silver and re-running the Silver job, without re-scraping. Any
-change to the embedding model is replayed by truncating Gold and re-running the Gold job,
-without touching Silver. Analytical queries only touch Gold and the materialized views, so
-OLTP latency is unaffected by BI workloads.
+\begin{tcolorbox}[title=\textbf{Insight clé}]
+La séparation en trois niveaux n'est pas un choix stylistique --- elle impose des contrats qui rendent le pipeline \emph{déboguable} et \emph{reproductible}. Toute ligne source malformée est capturée dans Bronze plutôt que silencieusement rejetée. Tout changement de règle métier (ex. un nouvel alias de type de contrat) est rejoué en tronquant Silver et en relançant le job Silver, sans re-scraper. Tout changement de modèle d'embedding est rejoué en tronquant Gold et en relançant le job Gold, sans toucher Silver. Les requêtes analytiques ne touchent que Gold et les vues matérialisées, de sorte que la latence OLTP n'est pas affectée par les charges BI.
 \end{tcolorbox}
-
-This is essentially lakehouse thinking applied inside an OLTP database, which suits a project
-of this size far better than introducing a separate data lake.

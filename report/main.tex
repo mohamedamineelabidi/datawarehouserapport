@@ -8,9 +8,10 @@
 % ---------- Encoding & language ----------
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[english]{babel}
+\usepackage[french]{babel}
 \usepackage{lmodern}
 \usepackage{microtype}
+\usepackage{csquotes}
 
 % ---------- Geometry ----------
 \usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.6cm,right=2.6cm]{geometry}
@@ -57,7 +58,7 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
-\fancyhead[L]{\small\itshape Job Intelligent}
+\fancyhead[L]{\small\itshape RADIAN --- Job Intelligent}
 \fancyhead[R]{\small\itshape \leftmark}
 \fancyfoot[C]{\thepage}
 
@@ -82,7 +83,20 @@
   columns=fullflexible,
   keywordstyle=\color{primary}\bfseries,
   commentstyle=\color{gray}\itshape,
-  stringstyle=\color{accent}
+  stringstyle=\color{accent},
+  literate=%
+    {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1
+    {ô}{{\^o}}1 {ö}{{\"o}}1
+    {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+    {ç}{{\c{c}}}1
+    {À}{{\`A}}1 {Â}{{\^A}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1
+    {Î}{{\^I}}1
+    {Ô}{{\^O}}1
+    {Ù}{{\`U}}1 {Û}{{\^U}}1
+    {Ç}{{\c{C}}}1
 }
 
 % ---------- Hyperlinks ----------
@@ -100,13 +114,15 @@
   % #1 = filename (without extension), #2 = caption, #3 = label
   \begin{figure}[H]
     \centering
-    \fbox{\begin{minipage}[c][6cm][c]{0.85\textwidth}
-      \centering
-      \textit{\color{gray}[Placeholder] Replace with \texttt{figures/#1.png}}\\[6pt]
-      \small\color{gray} #2
-    \end{minipage}}
-    % Uncomment the next line and remove the fbox block once you add the image:
-    % \includegraphics[width=0.85\textwidth]{#1}
+    \IfFileExists{figures/#1.png}{%
+      \includegraphics[width=0.85\textwidth]{#1}%
+    }{%
+      \fbox{\begin{minipage}[c][6cm][c]{0.85\textwidth}
+        \centering
+        \textit{\color{gray}[Placeholder] Replace with \texttt{figures/#1.png}}\\[6pt]
+        \small\color{gray} #2
+      \end{minipage}}%
+    }
     \caption{#2}
     \label{#3}
   \end{figure}
@@ -143,7 +159,6 @@
 \input{sections/12_deployment.tex}
 \input{sections/13_supabase_quota.tex}
 \input{sections/14_adrs.tex}
-\input{sections/15_best_practices.tex}
 \input{sections/16_limitations_future.tex}
 \input{sections/17_conclusion.tex}
 

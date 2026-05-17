@@ -1,116 +1,102 @@
-\chapter{NLP and Matching Engine}
+﻿\chapter{Moteur NLP et de Mise en Correspondance}
 \label{ch:ai}
 
-The AI module lives under \texttt{ai\_services/} and is imported directly by the backend. It
-has four responsibilities: embedding generation, scoring, explanation, and CV parsing.
+Le module IA réside sous \texttt{ai\_services/} et est importé directement par le backend. Il remplit quatre rôles : génération d'embeddings, scoring, explication et analyse de CV.
 
 \section{Embeddings}
 
 \begin{itemize}
-  \item \textbf{Model:} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert} --- 384-dimensional,
-        normalized.
-  \item \textbf{Job embedding text:}
-        \texttt{"\{title\}. \{description\}. Skills: \{skills\_joined\}"}.
-  \item \textbf{Candidate embedding text:}
-        \texttt{"\{title\}. Skills: \{skills\_joined\}. \{experience\_summary\}"}.
-  \item \textbf{Batch encoding} is enforced everywhere: jobs in batches of 50 during Gold
-        enrichment; candidates re-embedded on profile changes and CV enrichment.
-  \item \textbf{Storage:} \texttt{vector(384)} columns on both
-        \texttt{dw\_job\_offers.embedding} and \texttt{candidate\_profiles.embedding}, both
-        HNSW-indexed.
+  \item \textbf{Modèle :} Sentence-BERT \texttt{all-MiniLM-L6-v2}~\cite{sbert} --- 384 dimensions, normalisé.
+  \item \textbf{Texte d'embedding des offres :} \texttt{"\{titre\}. \{description\}. Compétences : \{compétences\_jointes\}"}.
+  \item \textbf{Texte d'embedding des candidats :} \texttt{"\{titre\}. Compétences : \{compétences\_jointes\}. \{résumé\_expérience\}"}.
+  \item \textbf{Encodage par lots} appliqué partout : offres en lots de 50 lors de l'enrichissement Gold ; candidats ré-encodés lors des modifications de profil et de l'enrichissement par CV.
+  \item \textbf{Stockage :} colonnes \texttt{vector(384)} sur \texttt{dw\_job\_offers.embedding} et \texttt{candidate\_profiles.embedding}, toutes deux indexées HNSW.
 \end{itemize}
 
-\section{Composite Scoring}
+\section{Scoring Composite}
 
-Recommendations combine four signals, computed in \texttt{ai\_services/matching/scorer.py}:
+Les recommandations combinent quatre signaux, calculés dans \texttt{ai\_services/matching/scorer.py} :
 
 \begin{equation}
-\text{score} = 0.5 \cdot s_{\text{skill}} + 0.3 \cdot s_{\text{emb}} + 0.1 \cdot s_{\text{seniority}} + 0.1 \cdot s_{\text{location}}
+\text{score} = 0{,}5 \cdot s_{\text{compétences}} + 0{,}3 \cdot s_{\text{emb}} + 0{,}1 \cdot s_{\text{séniorité}} + 0{,}1 \cdot s_{\text{localisation}}
 \label{eq:score}
 \end{equation}
 
 \begin{table}[H]
 \centering
-\caption{Decomposition of the matching score in Equation~\ref{eq:score}.}
+\caption{Décomposition du score de mise en correspondance (équation~\ref{eq:score}).}
 \label{tab:signals}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{lcX}
 \toprule
-\textbf{Signal} & \textbf{Weight} & \textbf{Computation} \\
+\textbf{Signal} & \textbf{Poids} & \textbf{Calcul} \\
 \midrule
-Skill overlap         & 0.5 & Fuzzy match against \texttt{required\_skills}; normalized counts. \\
-Embedding similarity  & 0.3 & $1 - (\text{candidate} \mathrel{\texttt{<=>}} \text{job})$ from \texttt{pgvector}. \\
-Seniority alignment   & 0.1 & $1.0$ if years $\geq$ minimum, penalised $0.2$/year missing, floor $0.0$. \\
-Location match        & 0.1 & Case-insensitive substring; $0.5$ when unknown. \\
+Recouvrement des compétences & 0,5 & Correspondance floue contre \texttt{required\_skills} ; comptes normalisés. \\
+Similarité d'embedding       & 0,3 & $1 - (\text{candidat} \mathrel{\texttt{<=>}} \text{offre})$ depuis \texttt{pgvector}. \\
+Adéquation séniorité         & 0,1 & $1{,}0$ si années $\geq$ minimum, pénalisé de $0{,}2$/année manquante, plancher $0{,}0$. \\
+Correspondance localisation  & 0,1 & Sous-chaîne insensible à la casse ; $0{,}5$ si inconnu. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The fuzzy skill matcher normalizes case and whitespace, strips trailing version numbers
-(\texttt{"python 3"} $\rightarrow$ \texttt{"python"}), accepts substring matches, and splits
-compound entries on \texttt{/} and \texttt{,}. A minimum score threshold (default $0.20$) is
-applied before returning results to the client.
+Le matcher de compétences flou normalise la casse et les espaces, supprime les numéros de version en fin (\texttt{"python 3"} $\rightarrow$ \texttt{"python"}), accepte les correspondances par sous-chaîne et découpe les entrées composées sur \texttt{/} et \texttt{,}. Un seuil de score minimal (défaut $0{,}20$) est appliqué avant de retourner les résultats au client.
 
-\section{Explainability}
+\section{Explicabilité}
 
-Every recommendation carries an explanation payload built by
-\texttt{ai\_services/matching/explainer.py}:
+Chaque recommandation porte un payload d'explication construit par \texttt{ai\_services/matching/explainer.py} :
 
 \begin{itemize}
-  \item \texttt{matched\_skills} --- intersection of candidate and job skills.
-  \item \texttt{missing\_skills} --- required skills the candidate does not yet have.
-  \item \texttt{score\_breakdown} --- the four component scores.
-  \item \texttt{explanation\_text} --- a short, human-readable summary.
+  \item \texttt{matched\_skills} --- intersection des compétences du candidat et de l'offre.
+  \item \texttt{missing\_skills} --- compétences requises que le candidat ne possède pas encore.
+  \item \texttt{score\_breakdown} --- les quatre scores composants.
+  \item \texttt{explanation\_text} --- un résumé court et lisible.
 \end{itemize}
 
-\placeholderfig{match-explanation}{Anatomy of a recommendation card: circular match score, matched skills (green badges), missing skills (amber badges), and the numerical score breakdown.}{fig:explain}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.60\textheight, keepaspectratio]{match-explanation}
+  \caption{Anatomie d'une carte de recommandation : score de correspondance circulaire, compétences correspondantes (badges verts), compétences manquantes (badges orange), et détail numérique du score.}
+  \label{fig:explain}
+  \vspace{0.3cm}
+\end{figure}
 
-The same numerical decision shown to the user (Figure~\ref{fig:explain}) is exactly what the
-API logs in \texttt{recommendation\_history.score\_breakdown}, which is a prerequisite for any
-future learning-to-rank work.
+La décision numérique présentée à l'utilisateur (figure~\ref{fig:explain}) est exactement celle que l'API journalise dans \texttt{recommendation\_history.score\_breakdown}, ce qui est un prérequis pour tout futur travail de classement par apprentissage.
 
-\section{Skill-Gap Analysis}
+\section{Analyse des Lacunes en Compétences}
 
-\texttt{ai\_services/matching/skill\_gap.py} computes, for a given candidate, the skills most
-commonly required across their $k$ most similar Gold offers (default top-20), filters out the
-ones the candidate already holds, and ranks the remainder by market frequency. It also returns
-a \texttt{coverage\_score} indicating how well the candidate's skill set covers the demanded
-skill space. The endpoint is \texttt{GET /api/v1/candidates/\{id\}/skill-gap}.
+\texttt{ai\_services/matching/skill\_gap.py} calcule, pour un candidat donné, les compétences les plus souvent requises parmi ses $k$ offres Gold les plus similaires (défaut top 20), filtre celles que le candidat possède déjà, et classe le reste par fréquence sur le marché. Il retourne également un \texttt{coverage\_score} indiquant dans quelle mesure le profil de compétences du candidat couvre l'espace de compétences demandées. L'endpoint est \texttt{GET /api/v1/candidates/\{id\}/skill-gap}.
 
-\placeholderfig{skill-gap}{Skill-gap page: ranked list of skills the candidate is missing from offers similar to their profile, with priority badges and a coverage score.}{fig:skillgap}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.55\textheight, keepaspectratio]{skill-gap}
+  \caption{Page des lacunes en compétences : liste classée des compétences manquantes avec badges de priorité et score de couverture.}
+  \label{fig:skillgap}
+  \vspace{0.3cm}
+\end{figure}
 
-\section{Semantic Search}
+\section{Recherche Sémantique}
 
-\texttt{/api/v1/search?q=...} embeds the query string and delegates to the SQL function
-\texttt{semantic\_search\_jobs(\ldots)}. Pre-filtering on contract type and location can be
-passed through, and pagination is applied to the result set.
+\texttt{/api/v1/search?q=...} encode la chaîne de requête et délègue à la fonction SQL \texttt{semantic\_search\_jobs(\ldots)}. Un pré-filtrage sur le type de contrat et la localisation peut être passé en paramètre, et la pagination est appliquée au jeu de résultats.
 
-\section{CV Parsing}
+\section{Analyse de CV}
 
-\texttt{ai\_services/cv\_parser/} handles PDF (PyPDF2) and DOCX (python-docx) uploads:
+\texttt{ai\_services/cv\_parser/} gère les téléversements PDF (PyPDF2) et DOCX (python-docx) :
 
 \begin{enumerate}
-  \item Raw text extraction.
-  \item spaCy NLP pipeline to extract skills, technologies, experience and education.
-  \item Smart merge with the existing profile: \textbf{union} for skills, \textbf{maximum}
-        for experience years, \textbf{append} for education. Manual profile fields are never
-        overwritten.
-  \item Re-generation of the candidate embedding once enrichment completes.
+  \item Extraction du texte brut.
+  \item Pipeline NLP spaCy pour extraire compétences, technologies, expérience et formation.
+  \item Fusion intelligente avec le profil existant : \textbf{union} pour les compétences, \textbf{maximum} pour les années d'expérience, \textbf{ajout} pour la formation. Les champs de profil renseignés manuellement ne sont jamais écrasés.
+  \item Régénération de l'embedding candidat une fois l'enrichissement terminé.
 \end{enumerate}
 
-Parsing is asynchronous: the upload endpoint returns immediately, parsing runs in the
-background, and the result is stored in \texttt{cv\_documents.parsing\_status}
-(\texttt{pending}, \texttt{processing}, \texttt{success}, \texttt{failed}).
+L'analyse est asynchrone : l'endpoint de téléversement retourne immédiatement, l'analyse s'exécute en arrière-plan, et le résultat est stocké dans \texttt{cv\_documents.parsing\_status} (\texttt{pending}, \texttt{processing}, \texttt{success}, \texttt{failed}).
 
-\section{Boundaries and Honest Notes}
+\section{Limites et Notes Honnêtes}
 
 \begin{itemize}
-  \item The canonical skill dictionary is finite ($\sim$100 entries). Adding new skills
-        requires editing \texttt{etl/skills\_canonical.json}. A learned skill extractor is a
-        planned improvement.
-  \item The score weights are static. A learning-to-rank loop using
-        \texttt{recommendation\_history.action} is conceptually supported by the schema but
-        not yet implemented.
-  \item CV parsing currently stores files on local disk; migrating to Supabase Storage / S3
-        is in the backlog.
+  \item Le dictionnaire canonique de compétences est fini ($\sim$100 entrées). L'ajout de nouvelles compétences nécessite de modifier \texttt{etl/skills\_canonical.json}. Un extracteur de compétences par apprentissage est une amélioration planifiée.
+  \item Les poids du score sont statiques. Une boucle d'apprentissage par classement utilisant \texttt{recommendation\_history.action} est conceptuellement supportée par le schéma mais pas encore implémentée.
+  \item L'analyse de CV stocke actuellement les fichiers sur disque local ; la migration vers Supabase Storage / S3 est dans le backlog.
 \end{itemize}

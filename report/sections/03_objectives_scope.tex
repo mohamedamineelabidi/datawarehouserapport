@@ -1,74 +1,68 @@
-\chapter{Objectives and Scope}
+﻿\chapter{Objectifs et Périmètre}
 \label{ch:objectives}
 
-\section{Functional Objectives}
+\section{Objectifs Fonctionnels}
 
 \begin{itemize}
-  \item Centralize data-related job offers from multiple public APIs and complementary scraping sources into a single normalized catalogue.
-  \item Allow candidates to register, manage a structured profile, and upload a CV (PDF/DOCX) whose content enriches the profile automatically.
-  \item Provide a list of personalized job recommendations with a transparent score breakdown and a list of matched/missing skills.
-  \item Provide a \emph{skill-gap} analysis that aggregates market demand against the candidate's profile and surfaces the most impactful skills to acquire next.
-  \item Provide a semantic free-text search (\texttt{/api/v1/search?q=\ldots}) that returns offers ranked by vector similarity rather than keyword overlap alone.
+  \item Centraliser les offres d'emploi liées à la donnée provenant de plusieurs APIs publiques et de sources de scraping complémentaires dans un catalogue normalisé unique.
+  \item Permettre aux candidats de s'inscrire, de gérer un profil structuré et de téléverser un CV (PDF/DOCX) dont le contenu enrichit automatiquement le profil.
+  \item Fournir une liste de recommandations d'offres personnalisées avec un détail de score transparent et la liste des compétences correspondantes et manquantes.
+  \item Proposer une analyse des \emph{lacunes en compétences} qui agrège la demande du marché par rapport au profil du candidat et met en évidence les compétences les plus impactantes à acquérir.
+  \item Offrir une recherche sémantique en texte libre (\texttt{/api/v1/search?q=\ldots}) retournant des offres classées par similarité vectorielle plutôt que par simple correspondance de mots-clés.
 \end{itemize}
 
-\section{Technical Objectives}
+\section{Objectifs Techniques}
 
 \begin{itemize}
-  \item Adopt a medallion data architecture (Bronze, Silver, Gold) with explicit immutability boundaries~\cite{medallion}.
-  \item Keep vector search co-located with relational data using \texttt{pgvector}~\cite{pgvector}.
-  \item Enforce a layered backend (\emph{router $\rightarrow$ service $\rightarrow$ repository $\rightarrow$ database}) with strict typing.
-  \item Make ingestion source-agnostic: every source must normalize to the same \texttt{JobItem} contract before reaching Bronze.
-  \item Orchestrate the full pipeline through Apache Airflow with idempotent stages and run logging~\cite{airflow}.
-  \item Build the platform as a modular monolith on Docker Compose, with operational complexity proportional to project scope.
+  \item Adopter une architecture de données médaillon (Bronze, Silver, Gold) avec des frontières d'immuabilité explicites~\cite{medallion}.
+  \item Maintenir la recherche vectorielle co-localisée avec les données relationnelles grâce à \texttt{pgvector}~\cite{pgvector}.
+  \item Appliquer un backend en couches (\emph{routeur $\rightarrow$ service $\rightarrow$ dépôt $\rightarrow$ base de données}) avec un typage strict.
+  \item Rendre l'ingestion agnostique à la source : chaque source doit normaliser vers le même contrat \texttt{JobItem} avant d'atteindre la couche Bronze.
+  \item Orchestrer l'ensemble du pipeline via Apache Airflow avec des étapes idempotentes et une journalisation par étape~\cite{airflow}.
+  \item Construire la plateforme comme un monolithe modulaire sous Docker Compose, avec une complexité opérationnelle proportionnelle à la portée du projet.
 \end{itemize}
 
-\section{Business and Product Objectives}
+\section{Objectifs Métier et Produit}
 
 \begin{itemize}
-  \item Demonstrate a credible MVP for an AI-driven recruitment vertical, deployable on a single small server.
-  \item Keep cloud costs predictable by leveraging Supabase's free tier and a local PostgreSQL snapshot for analytical workloads.
-  \item Produce a Power BI semantic model from the Gold layer to support market analysis.
-  \item Generate a documented, reproducible engineering artefact suitable for academic defence and technical review.
+  \item Démontrer un MVP crédible pour un vertical de recrutement piloté par l'IA, déployable sur un seul serveur de petite taille.
+  \item Maintenir des coûts cloud prévisibles en s'appuyant sur le plan gratuit de Supabase et un snapshot PostgreSQL local pour les charges analytiques.
+  \item Produire un modèle sémantique Power BI à partir de la couche Gold pour soutenir l'analyse du marché.
+  \item Générer un artefact d'ingénierie documenté et reproductible, adapté à une soutenance académique et à une revue technique.
 \end{itemize}
 
-\section{Scope of the Project}
+\section{Périmètre du Projet}
 
-\subsection{Implemented}
+\subsection{Éléments Implémentés}
 
-Table~\ref{tab:implemented} summarizes the artefacts already present in the repository.
+Le tableau~\ref{tab:implemented} récapitule les artefacts déjà présents dans le dépôt.
 
 \begin{table}[H]
 \centering
-\caption{Implemented components in the current iteration.}
+\caption{Composants implémentés dans l'itération actuelle.}
 \label{tab:implemented}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Area} & \textbf{Contents} \\
+\textbf{Domaine} & \textbf{Contenu} \\
 \midrule
-Database schema      & 14+ tables, 9 SQL migrations (\texttt{sql/001}--\texttt{sql/009}), pgvector HNSW index, materialized views, RPC functions for vector search. \\
-Ingestion            & 3 API clients (Adzuna, JSearch, France Travail) and 2 Scrapy spiders (Rekrute, Emploi.ma). \\
-ETL                  & Bronze upsert; Silver transformation (validation, NLP skill extraction, normalization, Jaccard dedup, taxonomy); Gold enrichment (embeddings, seniority, dedup key). \\
-Orchestration        & One Airflow DAG scheduled every 6 hours, with retries and per-stage logging. \\
-AI services          & Batch Sentence-BERT embeddings, four-signal scoring, explanation generator, skill-gap aggregator, spaCy skill extractor, CV parser. \\
-Backend              & 7 routers, 7 services, 5 repositories, JWT, CORS, rate limiting, request-ID middleware. \\
-Frontend             & 11 pages, 10+ components, 10+ hooks, 3 Zustand stores, Tailwind + Shadcn UI, TanStack Query. \\
-Analytics            & 5 materialized views, star schema, DAX measures, CSV export, two live Power BI pages. \\
-Tests                & API clients, embeddings, NLP, ETL, recommendation, data coherence, integration. \\
+Schéma de base de données & 14+ tables, 9 migrations SQL (\texttt{sql/001}--\texttt{sql/009}), index HNSW pgvector, vues matérialisées, fonctions RPC pour la recherche vectorielle. \\
+Ingestion                 & 3 clients API (Adzuna, JSearch, France Travail) et 2 spiders Scrapy (Rekrute, Emploi.ma). \\
+ETL                       & Upsert Bronze ; transformation Silver (validation, extraction NLP de compétences, normalisation, déduplication Jaccard, taxonomie) ; enrichissement Gold (embeddings, séniorité, clé de dédup). \\
+Orchestration             & Un DAG Airflow planifié toutes les 6 heures, avec reprises et journalisation par étape. \\
+Services IA               & Embeddings Sentence-BERT par lots, scoring à quatre signaux, générateur d'explication, agrégateur de lacunes compétences, extracteur de compétences spaCy, analyseur de CV. \\
+Backend                   & 7 routeurs, 7 services, 5 dépôts, JWT, CORS, limitation de débit, middleware d'identifiant de requête. \\
+Frontend                  & 11 pages, 10+ composants, 10+ hooks, 3 stores Zustand, Tailwind + Shadcn UI, TanStack Query. \\
+Analytique                & 5 vues matérialisées, schéma en étoile, mesures DAX, export CSV, deux pages Power BI actives. \\
+Tests                     & Clients API, embeddings, NLP, ETL, recommandation, cohérence des données, intégration. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Planned Improvements}
+\subsection{Améliorations Planifiées}
 
-Visible in the repository as backlog or partial work: Welcome to the Jungle spider; token-refresh
-endpoint and \texttt{/auth/me} hydration on startup; CV storage migration to Supabase Storage
-or S3; admin pages backed by live data; Power BI pages 2 (Skills \& Seniority) and 4
-(Pipeline \& Data Quality); GitHub Actions CI (Ruff + Pytest); automated alerting on Airflow
-failure.
+Visibles dans le dépôt sous forme de backlog ou de travaux partiels : spider Welcome to the Jungle ; endpoint de renouvellement de token et hydratation \texttt{/auth/me} au démarrage ; migration du stockage CV vers Supabase Storage ou S3 ; pages admin reliées à des données en direct ; pages Power BI 2 (Compétences \& Séniorité) et 4 (Pipeline \& Qualité des données) ; CI GitHub Actions (Ruff + Pytest) ; alertes automatisées en cas d'échec Airflow.
 
-\subsection{Out of Scope}
+\subsection{Hors Périmètre}
 
-Mobile native applications; employer portal (job posting, applicant tracking); payment /
-subscription handling; real-time websocket features; production-grade Kubernetes, Kafka, or
-Spark --- explicitly excluded in favour of a smaller, more maintainable stack.
+Applications mobiles natives ; portail employeur (publication d'offres, suivi des candidatures) ; gestion des paiements et abonnements ; fonctionnalités temps réel via WebSocket ; Kubernetes, Kafka ou Spark en production --- explicitement exclus au profit d'une pile plus réduite et plus maintenable.

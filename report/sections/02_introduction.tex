@@ -1,72 +1,42 @@
-\chapter{Introduction}
+﻿\chapter{Introduction}
 \label{ch:intro}
 
-\section{Context and Motivation}
+\section{Contexte et Motivation}
 
-The data-jobs segment is one of the most \emph{fragmented} corners of online recruitment. A
-candidate searching for ``Data Engineer'' positions in Morocco, France, or remotely across
-Europe must routinely consult half a dozen platforms --- Indeed, LinkedIn, Welcome to the
-Jungle, France Travail, Rekrute, Emploi.ma --- each with its own filters, normalization quirks,
-and incomplete skill taxonomy. Worse, traditional keyword-based matching cannot distinguish a
-candidate skilled in \emph{``data modelling for Snowflake''} from one whose résumé mentions
-\emph{``dbt with Snowflake''}, even though both are functionally equivalent.
+Le segment des emplois dans la donnée est l'un des marchés du recrutement en ligne les plus \emph{fragmentés}. Un candidat à la recherche de postes d'ingénieur Data au Maroc, en France ou à distance en Europe doit habituellement consulter une demi-douzaine de plateformes --- Indeed, LinkedIn, Welcome to the Jungle, France Travail, Rekrute, Emploi.ma --- chacune avec ses propres filtres, ses particularités de normalisation et sa taxonomie incomplète de compétences. De surcroît, la mise en correspondance traditionnelle par mots-clés ne permet pas de distinguer un candidat maîtrisant la \emph{« modélisation de données sous Snowflake »} d'un autre dont le CV mentionne \emph{« dbt avec Snowflake »}, alors que ces deux profils sont fonctionnellement équivalents.
 
-This fragmentation creates three operational problems that motivate the project:
+Cette fragmentation engendre trois problèmes opérationnels qui motivent ce projet :
 
 \begin{enumerate}
-  \item \textbf{Discovery cost.} Candidates spend disproportionate effort cross-checking
-        near-duplicate offers from multiple sources.
-  \item \textbf{Semantic loss.} Keyword filters cannot capture closely related but lexically
-        distinct skills (e.g., \texttt{Apache Beam} $\leftrightarrow$ \texttt{Dataflow},
-        \texttt{Sklearn} $\leftrightarrow$ \texttt{scikit-learn}).
-  \item \textbf{Lack of feedback.} Existing job boards rarely tell a candidate \emph{why} they
-        were recommended an offer or \emph{which skill} they are missing.
+  \item \textbf{Coût de découverte.} Les candidats consacrent un effort disproportionné à recouper des offres quasi identiques provenant de sources multiples.
+  \item \textbf{Perte sémantique.} Les filtres par mots-clés ne capturent pas les compétences étroitement liées mais lexicalement distinctes (ex. \texttt{Apache Beam} $\leftrightarrow$ \texttt{Dataflow}, \texttt{Sklearn} $\leftrightarrow$ \texttt{scikit-learn}).
+  \item \textbf{Absence de retour explicatif.} Les plateformes d'emploi existantes indiquent rarement au candidat \emph{pourquoi} une offre lui a été recommandée ni \emph{quelle compétence} lui fait défaut.
 \end{enumerate}
 
-Job Intelligent therefore aims to deliver a \textbf{unified, semantic and explainable}
-job-matching surface dedicated to data professionals --- one that not only centralizes offers
-but also gives candidates actionable insight into their position on the market.
+Job Intelligent vise donc à offrir une surface de mise en relation d'emploi \textbf{unifiée, sémantique et explicable}, dédiée aux professionnels de la donnée --- une plateforme qui non seulement centralise les offres, mais fournit aussi aux candidats des informations concrètes sur leur positionnement sur le marché.
 
-\section{Problem Statement}
+\medskip
+\noindent La plateforme porte le nom \textbf{RADIAN}, acronyme de \emph{Rida Amine Data Intelligence \& Analytics Network}. Ce nom reflète l'objectif du projet : construire une solution intelligente, orientée données, combinant recherche d'offres d'emploi, analyse du marché et mise en relation entre profils candidats et opportunités professionnelles.
 
-How can one design and implement a reproducible, low-cost, AI-powered job-matching platform
-that:
+\section{Problématique}
+
+Comment concevoir et mettre en œuvre une plateforme de mise en correspondance d'emplois reproductible, économique et pilotée par l'IA, qui :
 \begin{itemize}
-  \item ingests heterogeneous job sources under a single normalized contract,
-  \item ranks offers by semantic similarity rather than keyword overlap,
-  \item explains every recommendation with a visible score breakdown,
-  \item exposes a coherent BI semantic model for market analytics,
-  \item and remains operable on a managed free-tier database?
+  \item ingère des sources d'offres hétérogènes sous un contrat normalisé unique,
+  \item classe les offres par similarité sémantique plutôt que par simple correspondance de mots-clés,
+  \item explique chaque recommandation par un détail de score visible,
+  \item expose un modèle sémantique BI cohérent pour l'analyse du marché,
+  \item et reste opérable sur une base de données managée en plan gratuit ?
 \end{itemize}
 
-\section{Approach Overview}
+\section{Aperçu de l'Approche}
 
-The platform is built as a \textbf{modular monolith} organized around four cooperating
-concerns: a \emph{data platform} (ingestion, ETL, warehouse), a \emph{backend API} (FastAPI),
-a \emph{frontend SPA} (React + TypeScript), and an \emph{AI services module} (embeddings,
-scoring, explanation, CV parsing). All components share a single source of truth ---
-PostgreSQL with the \texttt{pgvector} extension --- and analytical workloads are deliberately
-decoupled from operational workloads through a local snapshot and CSV exports consumed by
-Power BI.
+La plateforme est construite comme un \textbf{monolithe modulaire} organisé autour de quatre préoccupations coopérantes : une \emph{plateforme de données} (ingestion, ETL, entrepôt), une \emph{API backend} (FastAPI), une \emph{SPA frontend} (React + TypeScript), et un \emph{module de services IA} (embeddings, scoring, explication, analyse de CV). Tous les composants partagent une source de vérité unique --- PostgreSQL avec l'extension \texttt{pgvector} --- et les charges de travail analytiques sont délibérément découplées des charges opérationnelles via un snapshot local et des exports CSV consommés par Power BI.
 
-\placeholderfig{landing-page}{Landing page of the Job Intelligent web application, showing the candidate-facing entry point.}{fig:landing}
+\placeholderfig{landing-page}{Page d'accueil de l'application web Job Intelligent, présentant le point d'entrée destiné aux candidats.}{fig:landing}
 
-The landing page (Figure~\ref{fig:landing}) is the public entry point. From there, candidates
-register, upload a CV, manage their profile, and access a personalized stream of
-recommendations together with a transparent skill-gap analysis.
+La page d'accueil (Figure~\ref{fig:landing}) est le point d'entrée public. Depuis celle-ci, les candidats s'inscrivent, téléversent un CV, gèrent leur profil et accèdent à un flux personnalisé de recommandations ainsi qu'à une analyse transparente de leurs lacunes en compétences.
 
-\section{Report Structure}
+\section{Structure du Rapport}
 
-The remainder of this report is organized as follows. Chapter~\ref{ch:objectives} states the
-functional, technical and product objectives and delimits the scope of the current iteration.
-Chapter~\ref{ch:globalarch} introduces the global architecture, while Chapters~\ref{ch:data}
-and \ref{ch:db} describe the medallion data model and the relational schema.
-Chapters~\ref{ch:backend} and~\ref{ch:frontend} document the backend and frontend
-architectures. Chapter~\ref{ch:ai} details the NLP and matching engine.
-Chapter~\ref{ch:etl} explains the ETL/ELT pipeline orchestrated by Airflow.
-Chapter~\ref{ch:bi} presents the BI semantic model and the Power BI dashboards.
-Chapter~\ref{ch:deploy} describes deployment and infrastructure, and
-Chapter~\ref{ch:quota} the Supabase quota mitigation strategy.
-Chapter~\ref{ch:adr} consolidates the architecture decision records.
-Chapters~\ref{ch:bp}--\ref{ch:future} close the report with engineering practices,
-limitations, future improvements, and conclusions.
+La suite de ce rapport est organisée comme suit. Le chapitre~\ref{ch:objectives} énonce les objectifs fonctionnels, techniques et produit et délimite le périmètre de l'itération actuelle. Le chapitre~\ref{ch:globalarch} présente l'architecture globale, tandis que les chapitres~\ref{ch:data} et~\ref{ch:db} décrivent le modèle de données médaillon et le schéma relationnel. Les chapitres~\ref{ch:backend} et~\ref{ch:frontend} documentent les architectures backend et frontend. Le chapitre~\ref{ch:ai} détaille le moteur NLP et de mise en correspondance. Le chapitre~\ref{ch:etl} explique le pipeline ETL/ELT orchestré par Airflow. Le chapitre~\ref{ch:bi} présente le modèle sémantique BI et les tableaux de bord Power BI. Le chapitre~\ref{ch:deploy} décrit le déploiement et l'infrastructure, et le chapitre~\ref{ch:quota} la stratégie de mitigation des quotas Supabase. Le chapitre~\ref{ch:adr} consolide les enregistrements de décisions d'architecture. Les chapitres~\ref{ch:bp}--\ref{ch:future} closent le rapport avec les bonnes pratiques d'ingénierie, les limitations, les améliorations futures et les conclusions.

@@ -1,8 +1,7 @@
-\chapter{Repository Evidence}
+﻿\chapter{Preuves du Dépôt}
 \label{app:repo}
 
-The following files and folders were inspected to produce this report. They are the primary
-evidence base for every claim made.
+Les fichiers et dossiers suivants ont été inspectés pour produire ce rapport. Ils constituent la base de preuves principale pour toute affirmation avancée.
 
 \section*{Documentation}
 \begin{itemize}
@@ -14,7 +13,7 @@ evidence base for every claim made.
   \item \texttt{README.md}
 \end{itemize}
 
-\section*{Database Schema}
+\section*{Schéma de Base de Données}
 \begin{itemize}
   \item \texttt{sql/001\_schema.sql}
   \item \texttt{sql/002\_functions.sql}
@@ -28,7 +27,7 @@ evidence base for every claim made.
   \item \texttt{sql/009\_local\_dev\_post\_restore.sql}
 \end{itemize}
 
-\section*{ETL and Data Platform}
+\section*{ETL et Plateforme de Données}
 \begin{itemize}
   \item \texttt{etl/ingest.py}, \texttt{etl/transform.py}, \texttt{etl/enrich.py}
   \item \texttt{etl/embeddings.py}, \texttt{etl/nlp.py}, \texttt{etl/dedup.py}
@@ -38,13 +37,13 @@ evidence base for every claim made.
   \item \texttt{airflow/dags/job\_etl\_dag.py}
 \end{itemize}
 
-\section*{Ingestion Sources}
+\section*{Sources d'Ingestion}
 \begin{itemize}
-  \item \texttt{ingestion/api\_clients/} --- Adzuna, JSearch, France Travail clients.
-  \item \texttt{scrapers/job\_scrapers/spiders/} --- Rekrute, Emploi.ma spiders.
+  \item \texttt{ingestion/api\_clients/} --- clients Adzuna, JSearch, France Travail.
+  \item \texttt{scrapers/job\_scrapers/spiders/} --- spiders Rekrute, Emploi.ma.
 \end{itemize}
 
-\section*{AI Services}
+\section*{Services IA}
 \begin{itemize}
   \item \texttt{ai\_services/embeddings/}
   \item \texttt{ai\_services/matching/scorer.py}, \texttt{explainer.py}, \texttt{skill\_gap.py}
@@ -65,7 +64,7 @@ evidence base for every claim made.
   \item \texttt{frontend/src/types/index.ts}
 \end{itemize}
 
-\section*{Analytics / Power BI}
+\section*{Analytique / Power BI}
 \begin{itemize}
   \item \texttt{powerbi/star\_schema.md}
   \item \texttt{powerbi/dax\_measures.md}
@@ -73,7 +72,7 @@ evidence base for every claim made.
   \item \texttt{powerbi/export\_to\_csv.py}
 \end{itemize}
 
-\section*{Operations}
+\section*{Opérations}
 \begin{itemize}
   \item \texttt{docker-compose.yml}
   \item \texttt{Dockerfile}, \texttt{Dockerfile.airflow}
@@ -81,12 +80,12 @@ evidence base for every claim made.
   \item \texttt{scripts/migrate\_supabase\_to\_local.ps1}
 \end{itemize}
 
-\chapter{How to Compile and Add Figures}
+\chapter{Guide de Compilation et d'Ajout de Figures}
 \label{app:howto}
 
 \section*{Compilation}
 
-From the \texttt{report/} directory:
+Depuis le dossier \texttt{report/} :
 
 \begin{lstlisting}[language=bash]
 pdflatex main.tex
@@ -95,66 +94,65 @@ pdflatex main.tex
 pdflatex main.tex
 \end{lstlisting}
 
-Or with \texttt{latexmk}:
+Ou avec \texttt{latexmk} (nécessite Perl) :
 
 \begin{lstlisting}[language=bash]
 latexmk -pdf main.tex
 \end{lstlisting}
 
-\section*{Adding Screenshots}
+\section*{Ajout de Captures d'Écran}
 
-All figures use the helper command \texttt{\textbackslash placeholderfig\{name\}\{caption\}\{label\}}.
-To replace a placeholder with a real screenshot:
+Toutes les figures utilisent la commande auxiliaire \texttt{\textbackslash placeholderfig\{nom\}\{légende\}\{label\}}.
+Pour remplacer un placeholder par une vraie capture d'écran :
 
 \begin{enumerate}
-  \item Save your image as \texttt{report/figures/<name>.png} (or \texttt{.jpg}, \texttt{.pdf}).
-        Use the exact filename from the placeholder argument.
-  \item Open the section file, find the line
-        \texttt{\textbackslash placeholderfig\{name\}\{...\}\{...\}}.
-  \item Replace it with a normal figure block, for example:
+  \item Enregistrez votre image sous \texttt{report/figures/<nom>.png} (ou \texttt{.jpg}, \texttt{.pdf}).
+        Utilisez le nom de fichier exact tel qu'indiqué dans l'argument du placeholder.
+  \item Ouvrez le fichier de section, trouvez la ligne \texttt{\textbackslash placeholderfig\{nom\}\{...\}\{...\}}.
+  \item Remplacez-la par un bloc figure standard, par exemple :
 \end{enumerate}
 
 \begin{lstlisting}[language=tex]
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{name}
-  \caption{Your caption.}
-  \label{fig:yourlabel}
+  \caption{Votre legende.}
+  \label{fig:votrelabel}
 \end{figure}
 \end{lstlisting}
 
-\section*{Suggested Screenshot Inventory}
+\section*{Inventaire Suggéré de Captures d'Écran}
 
 \begin{table}[H]
 \centering
-\caption{Filenames expected in \texttt{report/figures/}.}
+\caption{Noms de fichiers attendus dans \texttt{report/figures/}.}
 \label{tab:filenames}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{File} & \textbf{Content} \\
+\textbf{Fichier} & \textbf{Contenu} \\
 \midrule
-\texttt{cover.png}              & Cover image (landing page or architecture). \\
-\texttt{landing-page.png}       & Public landing page of the SPA. \\
-\texttt{global-architecture.png}& End-to-end architecture diagram. \\
-\texttt{component-diagram.png}  & Backend/AI component view. \\
-\texttt{medallion-architecture.png} & Bronze/Silver/Gold flow. \\
-\texttt{erd.png}                & Entity-Relationship Diagram. \\
-\texttt{supabase-tables.png}    & Supabase Studio tables view. \\
-\texttt{api-swagger.png}        & OpenAPI \texttt{/docs} view. \\
-\texttt{dashboard.png}          & Candidate dashboard. \\
-\texttt{job-search.png}         & Job search with filters. \\
-\texttt{recommendations.png}    & Recommendations page with score ring. \\
-\texttt{match-explanation.png}  & Anatomy of a recommendation card. \\
-\texttt{skill-gap.png}          & Skill-gap page. \\
-\texttt{airflow-dag.png}        & Airflow DAG graph view. \\
-\texttt{pipeline-runs.png}      & Pipeline runs telemetry chart. \\
-\texttt{star-schema.png}        & Star schema diagram. \\
-\texttt{powerbi-page1.png}      & Power BI Market Overview. \\
-\texttt{powerbi-page3.png}      & Power BI Salary Analysis. \\
-\texttt{docker-compose.png}     & \texttt{docker compose ps} output. \\
-\texttt{quota-strategy.png}     & Operational vs. analytical paths. \\
-\texttt{repo-structure.png}     & Repository tree. \\
+\texttt{cover.png}               & Image de couverture (page d'accueil ou architecture). \\
+\texttt{landing-page.png}        & Page d'accueil publique de la SPA. \\
+\texttt{global-architecture.png} & Diagramme d'architecture bout en bout. \\
+\texttt{component-diagram.png}   & Vue composants backend/IA. \\
+\texttt{medallion-architecture.png} & Schéma des trois niveaux Bronze/Silver/Gold. \\
+\texttt{erd.png}                 & Diagramme entité-relation du schéma opérationnel. \\
+\texttt{supabase-tables.png}     & Vue Supabase Studio des tables et index. \\
+\texttt{api-swagger.png}         & Documentation Swagger/OpenAPI de FastAPI. \\
+\texttt{dashboard.png}           & Tableau de bord candidat avec cartes KPI. \\
+\texttt{job-search.png}          & Page de recherche d'offres. \\
+\texttt{recommendations.png}     & Page de recommandations personnalisées. \\
+\texttt{match-explanation.png}   & Carte de recommandation avec détail du score. \\
+\texttt{skill-gap.png}           & Page des lacunes en compétences. \\
+\texttt{airflow-dag.png}         & Vue graphe du DAG Airflow. \\
+\texttt{pipeline-runs.png}       & Graphique de la table \texttt{pipeline\_runs}. \\
+\texttt{star-schema.png}         & Diagramme du schéma en étoile Power BI. \\
+\texttt{powerbi-page1.png}       & Page 1 Power BI --- Vue d'ensemble du marché. \\
+\texttt{powerbi-page3.png}       & Page 3 Power BI --- Analyse salariale. \\
+\texttt{docker-compose.png}      & Sortie de \texttt{docker compose ps}. \\
+\texttt{quota-strategy.png}      & Schéma du déploiement à deux chemins. \\
+\texttt{repo-structure.png}      & Arborescence du dépôt. \\
 \bottomrule
 \end{tabularx}
 \end{table}

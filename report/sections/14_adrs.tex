@@ -1,81 +1,74 @@
-\chapter{Architecture Decision Records}
+﻿\chapter{Enregistrements de Décisions d'Architecture}
 \label{ch:adr}
 
-The following ADRs document the most consequential decisions taken during the project. Each
-follows the canonical \emph{Context / Decision / Consequences / Alternatives} format and is
-presented in a compact, comparable form.
+Les ADR suivants documentent les décisions les plus structurantes prises au cours du projet. Chacun suit le format canonique \emph{Contexte / Décision / Conséquences / Alternatives} et est présenté sous une forme compacte et comparable.
 
 \newcommand{\adr}[5]{%
   \begin{tcolorbox}[title=\textbf{#1}]
-    \textbf{Status:} Accepted\\
-    \textbf{Context.} #2\\
-    \textbf{Decision.} #3\\
-    \textbf{Consequences.} #4\\
+    \textbf{Statut :} Accepté\\
+    \textbf{Contexte.} #2\\
+    \textbf{Décision.} #3\\
+    \textbf{Conséquences.} #4\\
     \textbf{Alternatives.} #5
   \end{tcolorbox}
   \vspace{0.3cm}
 }
 
-\adr{ADR-001 --- Medallion Bronze/Silver/Gold Data Architecture}
-{Ingestion pulls from heterogeneous sources with inconsistent schemas. Storing rows directly into the operational table would mix raw payloads, validation errors and analytical aggregates.}
-{Materialize three explicit tiers: \texttt{raw\_job\_offers}, \texttt{job\_offers},
-\texttt{dw\_job\_offers}. Every transition is an Airflow task with its own observability row.}
-{Reproducibility: any tier can be rebuilt from the previous one without re-scraping. Storage cost rises (acceptable at this volume). Clear contracts for testing.}
-{Single flat \texttt{jobs} table (rejected: brittle); separate data lake on S3/DuckDB (rejected: disproportionate).}
+\adr{ADR-001 --- Architecture de Données Médaillon Bronze/Silver/Gold}
+{L'ingestion collecte des données depuis des sources hétérogènes aux schémas inconsistants. Stocker les lignes directement dans la table opérationnelle mélangerait payloads bruts, erreurs de validation et agrégats analytiques.}
+{Matérialiser trois niveaux explicites : \texttt{raw\_job\_offers}, \texttt{job\_offers}, \texttt{dw\_job\_offers}. Chaque transition est une tâche Airflow avec sa propre ligne d'observabilité.}
+{Reproductibilité : tout niveau peut être reconstruit depuis le précédent sans re-scraper. Le coût de stockage augmente (acceptable à ce volume). Contrats clairs pour les tests.}
+{Table \texttt{jobs} plate unique (rejeté : fragile) ; data lake séparé sur S3/DuckDB (rejeté : disproportionné).}
 
-\adr{ADR-002 --- Supabase / PostgreSQL 15 as Operational Database}
-{The project needs a managed PostgreSQL with \texttt{pgvector}, auth, an admin UI, and zero operational overhead on a free tier.}
-{Use Supabase Cloud during development and the official Supabase Docker Compose locally.
-Connect from the backend with the service-role key.}
-{Single managed dependency for OLTP, auth, and storage. Free-tier limits drive ADR-007/009. Schema remains plain PostgreSQL, fully portable.}
-{Self-managed PostgreSQL on a VM; managed RDS/Cloud SQL --- both rejected on cost/effort.}
+\adr{ADR-002 --- Supabase / PostgreSQL 15 comme Base de Données Opérationnelle}
+{Le projet nécessite un PostgreSQL managé avec \texttt{pgvector}, l'authentification, une interface d'administration et zéro charge opérationnelle sur un plan gratuit.}
+{Utiliser Supabase Cloud en développement et le Docker Compose officiel Supabase en local. Se connecter depuis le backend avec la clé service-role.}
+{Une seule dépendance managée pour OLTP, auth et stockage. Les limites du plan gratuit pilotent ADR-007/009. Le schéma reste du PostgreSQL pur, entièrement portable.}
+{PostgreSQL auto-hébergé sur une VM ; RDS/Cloud SQL managé --- tous deux rejetés pour des raisons de coût/effort.}
 
-\adr{ADR-003 --- \texttt{pgvector} for Semantic Similarity Inside PostgreSQL}
-{Recommendations and semantic search require nearest-neighbour lookups over 384-d embeddings on tens of thousands of rows.}
-{Store embeddings as \texttt{vector(384)} on \texttt{dw\_job\_offers} and
-\texttt{candidate\_profiles}; build HNSW indexes (\texttt{m=16}, \texttt{ef\_construction=64})
-with cosine ops; expose ranking via SQL RPCs.}
-{No additional vector database to operate. Ranking is co-located with relational filters. Only \texttt{(id, score)} pairs leave the database.}
-{Pinecone / Weaviate / Qdrant (rejected: cost, sync complexity); FAISS in-process (rejected: not relationally filterable).}
+\adr{ADR-003 --- \texttt{pgvector} pour la Similarité Sémantique dans PostgreSQL}
+{Les recommandations et la recherche sémantique nécessitent des recherches de plus proches voisins sur des embeddings de 384 dimensions pour des dizaines de milliers de lignes.}
+{Stocker les embeddings sous forme de \texttt{vector(384)} sur \texttt{dw\_job\_offers} et \texttt{candidate\_profiles} ; construire des index HNSW (\texttt{m=16}, \texttt{ef\_construction=64}) avec des opérations cosinus ; exposer le classement via des RPCs SQL.}
+{Pas de base de données vectorielle supplémentaire à opérer. Le classement est co-localisé avec les filtres relationnels. Seules les paires \texttt{(id, score)} quittent la base de données.}
+{Pinecone / Weaviate / Qdrant (rejetés : coût, complexité de synchronisation) ; FAISS en processus (rejeté : non filtrable par des conditions relationnelles).}
 
-\adr{ADR-004 --- Sentence-BERT \texttt{all-MiniLM-L6-v2} for Embeddings}
-{The platform needs a multilingual-tolerant, low-latency embedding model that fits modest memory.}
-{Use \texttt{sentence-transformers} with \texttt{all-MiniLM-L6-v2} (384-d). Batch encode jobs and candidates. Re-embed on profile or CV change.}
-{Fast deterministic embeddings on CPU; small HNSW; quality sufficient for the data-jobs domain in FR/EN.}
-{\texttt{all-mpnet-base-v2} (768-d) --- heavier; proprietary APIs (OpenAI, Cohere) --- cost and external dependency.}
+\adr{ADR-004 --- Sentence-BERT \texttt{all-MiniLM-L6-v2} pour les Embeddings}
+{La plateforme a besoin d'un modèle d'embedding tolérant au multilingue, à faible latence et adapté à une mémoire modeste.}
+{Utiliser \texttt{sentence-transformers} avec \texttt{all-MiniLM-L6-v2} (384 dimensions). Encoder offres et candidats par lots. Ré-encoder lors des modifications de profil ou de CV.}
+{Embeddings déterministes rapides sur CPU ; index HNSW de petite taille ; qualité suffisante pour le domaine data jobs en FR/EN.}
+{\texttt{all-mpnet-base-v2} (768 dimensions) --- plus lourd ; APIs propriétaires (OpenAI, Cohere) --- coût et dépendance externe.}
 
-\adr{ADR-005 --- Expose the Database Only Through a FastAPI Gateway}
-{Direct PostgREST exposure leaks the schema, conflicts with custom business rules, and complicates auth.}
-{The frontend talks exclusively to FastAPI on \texttt{/api/v1}. The backend connects to Supabase with the service-role key. RLS stays on for defence in depth.}
-{One coherent place to enforce auth, validation, caching, and business rules. API can be versioned independently of the database. Slightly more code than direct PostgREST.}
-{Direct PostgREST (rejected: security/maintainability); GraphQL gateway (rejected: disproportionate).}
+\adr{ADR-005 --- Exposer la Base de Données Uniquement via une Passerelle FastAPI}
+{L'exposition directe de PostgREST divulgue le schéma, entre en conflit avec les règles métier personnalisées et complique l'authentification.}
+{Le frontend parle exclusivement à FastAPI sur \texttt{/api/v1}. Le backend se connecte à Supabase avec la clé service-role. Le RLS reste activé pour la défense en profondeur.}
+{Un seul endroit cohérent pour appliquer auth, validation, cache et règles métier. L'API peut être versionnée indépendamment de la base de données. Légèrement plus de code qu'un PostgREST direct.}
+{PostgREST direct (rejeté : sécurité/maintenabilité) ; passerelle GraphQL (rejeté : disproportionné).}
 
-\adr{ADR-006 --- React + Vite SPA with TanStack Query and Zustand}
-{The product is dashboard-like, requires fast UX iteration, and is not SEO-critical.}
-{React 18 + TypeScript (strict) + Vite + Tailwind + Shadcn UI. TanStack Query for server state, Zustand for client state, React Router v6.}
-{Server state centralized and cache-aware. Client state minimal and explicit. No SSR (acceptable behind auth).}
-{Next.js (rejected: unnecessary complexity); Redux Toolkit (rejected: boilerplate vs. Zustand).}
+\adr{ADR-006 --- SPA React + Vite avec TanStack Query et Zustand}
+{Le produit ressemble à un tableau de bord, nécessite une itération UX rapide et n'est pas critique pour le référencement.}
+{React 18 + TypeScript (strict) + Vite + Tailwind + Shadcn UI. TanStack Query pour l'état serveur, Zustand pour l'état client, React Router v6.}
+{État serveur centralisé et conscient du cache. État client minimal et explicite. Pas de SSR (acceptable derrière authentification).}
+{Next.js (rejeté : complexité inutile) ; Redux Toolkit (rejeté : boilerplate par rapport à Zustand).}
 
-\adr{ADR-007 --- Local PostgreSQL Snapshot for BI and Demo Resilience}
-{Dashboards and live demos must remain available even when the Supabase free-tier egress is consumed.}
-{Maintain a local PostgreSQL snapshot of the Gold layer (\texttt{migrate\_supabase\_to\_local.ps1}). Power BI connects to local or to CSV exports.}
-{Analytical workloads cannot consume operational egress. Snapshot has to be refreshed periodically. Gold becomes a stable, portable artefact.}
-{DirectQuery on Supabase Cloud (rejected: egress); managed warehouse BigQuery / Snowflake (rejected: cost).}
+\adr{ADR-007 --- Snapshot PostgreSQL Local pour la Résilience BI et des Démonstrations}
+{Les tableaux de bord et les démonstrations en direct doivent rester disponibles même lorsque l'egress du plan gratuit Supabase est consommé.}
+{Maintenir un snapshot PostgreSQL local de la couche Gold (\texttt{migrate\_supabase\_to\_local.ps1}). Power BI se connecte en local ou aux exports CSV.}
+{Les charges analytiques ne peuvent pas consommer l'egress opérationnel. Le snapshot doit être rafraîchi périodiquement. Gold devient un artefact stable et portable.}
+{DirectQuery sur Supabase Cloud (rejeté : egress) ; entrepôt managé BigQuery / Snowflake (rejeté : coût).}
 
-\adr{ADR-008 --- Power BI as the BI Front-End}
-{The project requires a professional BI surface with KPIs and time analytics. The audience recognises Power BI as a standard.}
-{Document a star schema, write DAX measures, specify a multi-page dashboard, provide CSV and local-PostgreSQL connection paths.}
-{A defensible analytical artefact independent of the operational system. Lock-in to the Microsoft ecosystem (acceptable here).}
-{Metabase / Superset (rejected: self-hosting); in-app dashboard (rejected: duplicate effort).}
+\adr{ADR-008 --- Power BI comme Frontend BI}
+{Le projet nécessite une surface BI professionnelle avec KPIs et analyses temporelles. L'audience reconnaît Power BI comme un standard.}
+{Documenter un schéma en étoile, écrire des mesures DAX, spécifier un tableau de bord multi-pages, fournir des chemins de connexion CSV et PostgreSQL local.}
+{Un artefact analytique défendable indépendant du système opérationnel. Verrouillage dans l'écosystème Microsoft (acceptable ici).}
+{Metabase / Superset (rejetés : auto-hébergement) ; tableau de bord intégré à l'application (rejeté : effort dupliqué).}
 
-\adr{ADR-009 --- Optimize Egress and Query Payloads as a Cost Discipline}
-{Supabase free tier and a small backend host benefit from minimal payloads, particularly for vector columns.}
-{Explicit \texttt{.select(...)} per repository, never return \texttt{embedding}, paginate by default, cache hot reads in Redis, rank inside the database.}
-{Predictable response sizes. Cache invalidation becomes part of every mutation path. Slightly more code per repository.}
-{Default \texttt{.select("*")} (rejected: cost \& latency).}
+\adr{ADR-009 --- Optimiser l'Egress et les Payloads de Requêtes comme Discipline de Coût}
+{Le plan gratuit Supabase et un hôte backend modeste bénéficient de payloads minimaux, notamment pour les colonnes vectorielles.}
+{\texttt{.select(...)} explicite par dépôt, ne jamais retourner \texttt{embedding}, paginer par défaut, mettre en cache les lectures chaudes dans Redis, classer à l'intérieur de la base de données.}
+{Tailles de réponses prévisibles. L'invalidation du cache devient partie intégrante de chaque chemin de mutation. Légèrement plus de code par dépôt.}{\texttt{.select("*")} par défaut (rejeté : coût et latence).}
 
-\adr{ADR-010 --- Orchestrate ETL with Apache Airflow on LocalExecutor}
-{The pipeline has five distinct stages, runs every six hours, must be retryable, and must produce structured telemetry.}
-{A single DAG with \texttt{PythonOperator} per stage, \texttt{max\_active\_runs=1}, three retries with 3-min delay, 2-hour DAG-level timeout. Scrapy spiders run as subprocesses.}
-{Free, well-known scheduler with a UI suitable for academic demo. LocalExecutor sufficient; upgradeable to Celery without code change.}
-{Prefect / Dagster (rejected: learning curve); cron + bash (rejected: no observability).}
+\adr{ADR-010 --- Orchestrer l'ETL avec Apache Airflow sur LocalExecutor}
+{Le pipeline comporte cinq étapes distinctes, s'exécute toutes les six heures, doit être relancable et doit produire une télémétrie structurée.}
+{Un seul DAG avec \texttt{PythonOperator} par étape, \texttt{max\_active\_runs=1}, trois reprises avec délai de 3 minutes, timeout DAG de 2 heures. Les spiders Scrapy s'exécutent comme des sous-processus.}
+{Planificateur libre et bien connu avec une interface adaptée aux démonstrations académiques. LocalExecutor suffisant ; mise à niveau vers Celery sans modification du code.}
+{Prefect / Dagster (rejetés : courbe d'apprentissage) ; cron + bash (rejeté : pas d'observabilité).}

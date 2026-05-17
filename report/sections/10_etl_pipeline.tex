@@ -1,71 +1,58 @@
-\chapter{ETL / ELT Pipeline}
+﻿\chapter{Pipeline ETL / ELT}
 \label{ch:etl}
 
-The data platform is orchestrated by a single Airflow DAG,
-\texttt{airflow/dags/job\_etl\_dag.py}, scheduled every six hours with \texttt{catchup=False}
-and \texttt{max\_active\_runs=1}. Stages are deterministic, idempotent, and each one logs to
-\texttt{pipeline\_runs}.
+La plateforme de données est orchestrée par un unique DAG Airflow, \texttt{airflow/dags/job\_etl\_dag.py}, planifié toutes les six heures avec \texttt{catchup=False} et \texttt{max\_active\_runs=1}. Les étapes sont déterministes, idempotentes, et chacune journalise dans \texttt{pipeline\_runs}.
 
-\section{Stage Map}
+\section{Carte des Étapes}
 
 \begin{table}[H]
 \centering
-\caption{Pipeline stages and their inputs/outputs.}
+\caption{Étapes du pipeline et leurs entrées/sorties.}
 \label{tab:stages}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
-\textbf{Stage} & \textbf{Module} & \textbf{Input $\rightarrow$ Output} \\
+\textbf{Étape} & \textbf{Module} & \textbf{Entrée $\rightarrow$ Sortie} \\
 \midrule
-Scrape / fetch  & \texttt{ingestion/api\_clients/*}, \texttt{spiders/*} & External sources $\rightarrow$ normalized \texttt{JobItem} \\
+Scrape / fetch  & \texttt{ingestion/api\_clients/*}, \texttt{spiders/*} & Sources externes $\rightarrow$ \texttt{JobItem} normalisé \\
 Ingest          & \texttt{etl/ingest.py}     & \texttt{JobItem} $\rightarrow$ \texttt{raw\_job\_offers} (Bronze, upsert) \\
 Transform       & \texttt{etl/transform.py}  & Bronze $\rightarrow$ \texttt{job\_offers} (Silver) \\
 Enrich          & \texttt{etl/enrich.py}     & Silver $\rightarrow$ \texttt{dw\_job\_offers} (Gold) \\
-Refresh         & \texttt{refresh\_all\_analytics\_views()} & Gold $\rightarrow$ 5 materialized views \\
-Summary         & \texttt{etl/monitoring.py} & Each stage $\rightarrow$ row in \texttt{pipeline\_runs} \\
+Refresh         & \texttt{refresh\_all\_analytics\_views()} & Gold $\rightarrow$ 5 vues matérialisées \\
+Summary         & \texttt{etl/monitoring.py} & Chaque étape $\rightarrow$ ligne dans \texttt{pipeline\_runs} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\placeholderfig{airflow-dag}{Airflow UI showing the \texttt{job\_etl\_dag} graph view with the stages: \texttt{fetch} $\rightarrow$ \texttt{ingest} $\rightarrow$ \texttt{transform} $\rightarrow$ \texttt{enrich} $\rightarrow$ \texttt{refresh\_views} $\rightarrow$ \texttt{summary}.}{fig:airflow}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.55\textheight, keepaspectratio]{airflow-dag}
+  \caption{Interface Airflow montrant la vue graphe du \texttt{job\_etl\_dag} avec les étapes : \texttt{fetch} $\rightarrow$ \texttt{ingest} $\rightarrow$ \texttt{transform} $\rightarrow$ \texttt{enrich} $\rightarrow$ \texttt{refresh\_views} $\rightarrow$ \texttt{summary}.}
+  \label{fig:airflow}
+  \vspace{0.3cm}
+\end{figure}
 
-\section{Ingestion Contract}
+\section{Contrat d'Ingestion}
 
-Every source --- API client or Scrapy spider --- must yield records that conform to the shared
-\texttt{JobItem} schema with the following mandatory fields:
+Chaque source --- client API ou spider Scrapy --- doit produire des enregistrements conformes au schéma \texttt{JobItem} partagé avec les champs obligatoires suivants :
 
 \begin{center}
 \texttt{external\_id, title, company, location, description, contract\_type, url, published\_at}
 \end{center}
 
-\texttt{external\_id} is the deduplication key. API keys for Adzuna, JSearch, and France
-Travail are read from environment variables. Scrapy spiders run as \textbf{subprocesses}
-invoked from Airflow tasks rather than imported directly, because the Twisted reactor cannot
-be safely shared with Airflow workers.
+\texttt{external\_id} est la clé de déduplication. Les clés API pour Adzuna, JSearch et France Travail sont lues depuis des variables d'environnement. Les spiders Scrapy s'exécutent comme des \textbf{sous-processus} invoqués depuis les tâches Airflow plutôt qu'importés directement, car le réacteur Twisted ne peut pas être partagé en toute sécurité avec les workers Airflow.
 
 \section{Transformation}
 
-The Silver transformation is the most logic-heavy step. It applies, in order: Pydantic
-validation, skill extraction, skill normalization against the canonical dictionary, data-domain
-filtering, cross-source deduplication via Jaccard similarity, contract type normalization,
-taxonomy classification and post-transform quality checks.
+La transformation Silver est l'étape la plus riche en logique. Elle applique, dans l'ordre : validation Pydantic, extraction de compétences, normalisation des compétences contre le dictionnaire canonique, filtrage par domaine data, déduplication inter-sources via la similarité Jaccard, normalisation du type de contrat, classification taxonomique et contrôles qualité post-transformation.
 
-A Bronze row that fails validation is left with \texttt{processed = false} and a corresponding
-error in \texttt{pipeline\_runs}, so transient failures can be retried later \emph{without}
-re-scraping.
+Une ligne Bronze qui échoue à la validation reste avec \texttt{processed = false} et une erreur correspondante dans \texttt{pipeline\_runs}, permettant de rejouer les échecs transitoires \emph{sans} re-scraper.
 
-\section{Enrichment}
+\section{Enrichissement}
 
-Enrichment generates the embedding, infers seniority, normalizes the title, computes the
-demand score, and computes a cross-source dedup key. Embeddings are produced in batches and
-written in a single \texttt{upsert} to keep round-trips to the database minimal.
+L'enrichissement génère l'embedding, infère la séniorité, normalise le titre, calcule le score de demande et produit une clé de dédup inter-sources. Les embeddings sont produits par lots et écrits en un seul \texttt{upsert} pour minimiser les allers-retours vers la base de données.
 
-\section{Observability}
+\section{Observabilité}
 
-\texttt{pipeline\_runs} records \texttt{pipeline\_name}, \texttt{stage}, \texttt{status},
-\texttt{row\_count}, \texttt{duration\_ms}, \texttt{error\_message}, and a \texttt{metadata}
-JSONB column for stage-specific context (batch size, embedding model name, etc.). This makes
-it possible to plot the entire pipeline's behaviour on a timeline and to wire a Power BI page
-dedicated to data quality.
-
-\placeholderfig{pipeline-runs}{Sample plot from the \texttt{pipeline\_runs} table: per-stage duration and row count over the last week, illustrating that every Airflow run is fully traceable end-to-end.}{fig:pipelineruns}
+\texttt{pipeline\_runs} enregistre \texttt{pipeline\_name}, \texttt{stage}, \texttt{status}, \texttt{row\_count}, \texttt{duration\_ms}, \texttt{error\_message} et une colonne JSONB \texttt{metadata} pour le contexte spécifique à l'étape (taille de lot, nom du modèle d'embedding, etc.). Cela permet de tracer l'ensemble du comportement du pipeline sur une chronologie et de câbler une page Power BI dédiée à la qualité des données.

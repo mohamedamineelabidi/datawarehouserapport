@@ -1,94 +1,104 @@
-\chapter{Analytics and BI Layer}
+﻿\chapter{Couche Analytique et BI}
 \label{ch:bi}
 
-The Gold layer is intentionally structured to be friendly to BI tools. A dedicated star schema
-is documented under \texttt{powerbi/star\_schema.md} and operationalized through
-\texttt{powerbi/export\_to\_csv.py}~\cite{powerbi}.
+La couche Gold est intentionnellement structurée pour être compatible avec les outils BI. Un schéma en étoile dédié est documenté sous \texttt{powerbi/star\_schema.md} et opérationnalisé via \texttt{powerbi/export\_to\_csv.py}~\cite{powerbi}.
 
-\section{Star Schema}
+\section{Schéma en Étoile}
 
-\placeholderfig{star-schema}{Star schema for the BI semantic model: dimensions (\texttt{dim\_date}, \texttt{dim\_source}, \texttt{dim\_contract}, \texttt{dim\_company}, \texttt{dim\_location}, \texttt{dim\_role}, \texttt{dim\_skill}) surrounding the fact tables (\texttt{fact\_job\_offers}, \texttt{fact\_skill\_demand}, \texttt{fact\_recommendation\_events}, \texttt{fact\_pipeline\_runs}).}{fig:star}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]{star-schema.jpeg}
+  \caption{Schéma en étoile du modèle sémantique BI : dimensions (\texttt{dim\_date}, \texttt{dim\_source}, \texttt{dim\_contract}, \texttt{dim\_company}, \texttt{dim\_location}, \texttt{dim\_role}, \texttt{dim\_skill}) entourant les tables de faits.}
+  \label{fig:star}
+  \vspace{0.3cm}
+\end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Tables of the star schema.}
+\caption{Tables du schéma en étoile.}
 \label{tab:star}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{Type} & \textbf{Table} & \textbf{Key columns} \\
+\textbf{Type} & \textbf{Table} & \textbf{Colonnes clés} \\
 \midrule
-Dimension & \texttt{dim\_date}     & day, week, month, quarter, year \\
-Dimension & \texttt{dim\_source}   & source name \\
-Dimension & \texttt{dim\_contract} & contract type \\
-Dimension & \texttt{dim\_company}  & company, average salary \\
-Dimension & \texttt{dim\_location} & city, region, country \\
-Dimension & \texttt{dim\_role}     & normalized title, seniority, category \\
-Dimension & \texttt{dim\_skill}    & canonical skill \\
-Fact      & \texttt{fact\_job\_offers}          & offer count, salary min/max \\
-Fact      & \texttt{fact\_skill\_demand}        & offer count per skill \\
-Fact      & \texttt{fact\_recommendation\_events} & shown/clicked/saved/dismissed \\
-Fact      & \texttt{fact\_pipeline\_runs}       & duration, status, rows processed \\
+Dimension & \texttt{dim\_date}     & jour, semaine, mois, trimestre, année \\
+Dimension & \texttt{dim\_source}   & nom de la source \\
+Dimension & \texttt{dim\_contract} & type de contrat \\
+Dimension & \texttt{dim\_company}  & entreprise, salaire moyen \\
+Dimension & \texttt{dim\_location} & ville, région, pays \\
+Dimension & \texttt{dim\_role}     & titre normalisé, séniorité, catégorie \\
+Dimension & \texttt{dim\_skill}    & compétence canonique \\
+Fait      & \texttt{fact\_job\_offers}            & nombre d'offres, salaire min/max \\
+Fait      & \texttt{fact\_skill\_demand}          & nombre d'offres par compétence \\
+Fait      & \texttt{fact\_recommendation\_events} & affichée/cliquée/sauvegardée/ignorée \\
+Fait      & \texttt{fact\_pipeline\_runs}         & durée, statut, lignes traitées \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{KPI Catalogue and DAX Measures}
+\section{Catalogue de KPI et Mesures DAX}
 
-A representative subset of the DAX measures defined in \texttt{powerbi/dax\_measures.md}:
+Un sous-ensemble représentatif des mesures DAX définies dans \texttt{powerbi/dax\_measures.md} :
 
 \begin{lstlisting}[language={}]
-Total Offers          = COUNTROWS(fact_job_offers)
-Unique Companies      = DISTINCTCOUNT(dim_company[company_name])
-Median Salary Max     = MEDIAN(fact_job_offers[salary_max])
-Offers Last 7 Days    = CALCULATE([Total Offers], DATESINPERIOD(...))
-WoW Offer Growth %    = DIVIDE([Offers Last 7 Days] - [Offers Previous 7 Days],
-                               [Offers Previous 7 Days], 0)
-Recommendation Save % = DIVIDE([Recommendations Saved], [Recommendations Shown], 0)
-Pipeline Success %    = DIVIDE([Pipeline Success Runs], [Pipeline Runs], 0)
-Salary Coverage %     = DIVIDE([Offers With Salary], [Total Offers])
+Total Offres           = COUNTROWS(fact_job_offers)
+Entreprises uniques    = DISTINCTCOUNT(dim_company[company_name])
+Salaire médian max     = MEDIAN(fact_job_offers[salary_max])
+Offres 7 derniers jrs  = CALCULATE([Total Offres], DATESINPERIOD(...))
+Croissance hebdo %     = DIVIDE([Offres 7 jrs] - [Offres 7 jrs préc.],
+                                [Offres 7 jrs préc.], 0)
+Taux sauvegarde reco % = DIVIDE([Reco sauvegardées], [Reco affichées], 0)
+Succès pipeline %      = DIVIDE([Exéc. pipeline OK], [Exéc. pipeline], 0)
+Couverture salaires %  = DIVIDE([Offres avec salaire], [Total Offres])
 \end{lstlisting}
 
-\section{Dashboard Status}
+\section{État des Tableaux de Bord}
 
 \begin{table}[H]
 \centering
-\caption{Status of the Power BI report pages.}
+\caption{État des pages du rapport Power BI.}
 \label{tab:dashstatus}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{Page} & \textbf{Status} & \textbf{Theme} \\
+\textbf{Page} & \textbf{État} & \textbf{Thème} \\
 \midrule
-1 -- Market Overview          & \textbf{Implemented} & KPIs, source mix, contract filter, skill demand, daily trend. \\
-2 -- Skills \& Seniority      & Planned             & Skill co-occurrence, seniority distribution. \\
-3 -- Salary Analysis          & \textbf{Implemented} & Salary coverage, salary by role, salary vs volume. \\
-4 -- Pipeline \& Data Quality & Planned             & Pipeline runs, scraping logs, durations. \\
+1 -- Vue d'ensemble du marché   & \textbf{Implémentée} & KPIs, répartition des sources, filtre contrat, demande de compétences, tendance quotidienne. \\
+2 -- Compétences \& Séniorité   & Planifiée            & Co-occurrence des compétences, distribution de la séniorité. \\
+3 -- Analyse salariale          & \textbf{Implémentée} & Couverture salariale, salaire par rôle, salaire vs volume. \\
+4 -- Pipeline \& Qualité données & Planifiée           & Exécutions pipeline, journaux de scraping, durées. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Page 1 --- Market Overview}
+\subsection{Page 1 --- Vue d'Ensemble du Marché}
 
-\placeholderfig{powerbi-page1}{Power BI Page 1 --- AI \& Data Job Market Overview: KPI cards, source-mix donut, daily trend by source, most in-demand skills.}{fig:pbi1}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]{powerbi-page1.jpeg}
+  \caption{Page Power BI 1 --- Vue d'ensemble du marché data \& IA : cartes KPI, donut de répartition des sources, tendance quotidienne par source, compétences les plus demandées.}
+  \label{fig:pbi1}
+  \vspace{0.3cm}
+\end{figure}
 
-The first page (Figure~\ref{fig:pbi1}) gives an executive snapshot: total offers, top in-demand
-skill, average and median salary maxima, unique companies, source mix, and daily ingestion
-volume per source. The donut visual makes the current source concentration on Adzuna ($\approx$
-72\%) explicit, which justifies the planned diversification of sources.
+La première page (figure~\ref{fig:pbi1}) offre un instantané exécutif : total d'offres, compétence la plus demandée, salaires moyen et médian maximum, entreprises uniques, répartition des sources et volume d'ingestion quotidien par source. Le visuel en donut rend explicite la concentration actuelle sur Adzuna ($\approx$ 72\%), ce qui justifie la diversification planifiée des sources.
 
-\subsection{Page 3 --- Salary Analysis}
+\subsection{Page 3 --- Analyse Salariale}
 
-\placeholderfig{powerbi-page3}{Power BI Page 3 --- Salary Analysis: salary coverage card, salary range by role, salary vs volume by contract, and a matrix of average max salary per role and contract type.}{fig:pbi3}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.62\textheight, keepaspectratio]{powerbi-page3.jpeg}
+  \caption{Page Power BI 3 --- Analyse salariale : carte de couverture salariale, fourchette salariale par rôle, salaire vs volume par contrat, et matrice du salaire max moyen par rôle et type de contrat.}
+  \label{fig:pbi3}
+  \vspace{0.3cm}
+\end{figure}
 
-The Salary page (Figure~\ref{fig:pbi3}) is editorially conditioned by a
-\texttt{Salary Coverage \%} card placed top-left ($\approx 0.12$ in the current snapshot), so
-the reader cannot mistake a partial sample for the full catalogue. The matrix uses
-\texttt{normalized\_title} (from the Gold layer) rather than the raw \texttt{title}, so
-volatile wording is normalized before aggregation.
+La page Salaires (figure~\ref{fig:pbi3}) est éditorialement conditionnée par une carte \texttt{Couverture salaires \%} placée en haut à gauche ($\approx 0{,}12$ dans le snapshot actuel), afin que le lecteur ne confonde pas un échantillon partiel avec le catalogue complet. La matrice utilise \texttt{normalized\_title} (issu de la couche Gold) plutôt que le \texttt{title} brut, de sorte que les formulations variables sont normalisées avant agrégation.
 
-\subsection{Visual Identity}
+\subsection{Identité Visuelle}
 
-Both implemented pages share a consistent visual language: a softly tinted gradient backdrop,
-rounded cards with subtle shadows, a left navigation rail with icon-based page jumps, and a
-unified KPI card pattern (icon $\cdot$ label $\cdot$ value $\cdot$ sparkline).
+Les deux pages implémentées partagent un langage visuel cohérent : fond à dégradé doux, cartes arrondies avec ombres subtiles, rail de navigation gauche avec sauts de page par icônes, et un motif de carte KPI unifié (icône $\cdot$ libellé $\cdot$ valeur $\cdot$ sparkline).

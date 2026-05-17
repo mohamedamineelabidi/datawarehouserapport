@@ -1,50 +1,31 @@
-\chapter{Supabase Quota and Professional Mitigation Strategy}
+﻿\chapter{Quota Supabase et Stratégie de Mitigation}
 \label{ch:quota}
 
-Supabase Cloud~\cite{supabase} was selected as the operational database because it bundles
-managed PostgreSQL 15, \texttt{pgvector}, authentication, storage, and an admin UI under a
-single free tier --- an ideal substrate for a portfolio / academic project that must remain
-reproducible at zero cost.
+Supabase Cloud~\cite{supabase} a été sélectionné comme base de données opérationnelle car il regroupe PostgreSQL 15 managé, \texttt{pgvector}, l'authentification, le stockage et une interface d'administration sous un plan gratuit unique --- un substrat idéal pour un projet académique ou portfolio devant rester reproductible à coût zéro.
 
-The Free Plan imposes two operational constraints relevant to a data-intensive product:
+Le plan gratuit impose deux contraintes opérationnelles pertinentes pour un produit à forte intensité de données :
 
 \begin{itemize}
-  \item A monthly \textbf{egress quota}, beyond which the project is throttled.
-  \item \textbf{Connection limits} and quiescence policies that make heavy analytical
-        workloads (Power BI DirectQuery, large CSV pulls) undesirable from the same project.
+  \item Un \textbf{quota d'egress mensuel}, au-delà duquel le projet est bridé.
+  \item Des \textbf{limites de connexions} et des politiques de mise en veille qui rendent indésirables les charges analytiques lourdes (Power BI DirectQuery, larges extractions CSV) depuis ce même projet.
 \end{itemize}
 
-These constraints are not weaknesses of the platform --- they are normal cost-control limits
-of any managed database --- and they have driven a set of deliberate engineering decisions:
+Ces contraintes ne sont pas des faiblesses de la plateforme --- ce sont des limites normales de contrôle des coûts de toute base de données managée --- et elles ont guidé un ensemble de décisions d'ingénierie délibérées :
 
 \begin{enumerate}
-  \item \textbf{Field selection over \texttt{SELECT *}.} Every repository explicitly lists
-        the columns it needs. Vector columns are excluded from list responses to avoid
-        transferring 384-dimensional arrays unnecessarily.
-  \item \textbf{Server-side similarity ranking.} Vector ranking happens inside PostgreSQL via
-        the \texttt{match\_job\_offers} and \texttt{semantic\_search\_jobs} RPCs, so the
-        backend only receives an ordered list of \texttt{(id, score)} rows.
-  \item \textbf{Pagination by default.} All list endpoints are paginated; the maximum page
-        size is bounded.
-  \item \textbf{Redis caching} of read-heavy endpoints. Recommendations are cached per
-        candidate with a short TTL; semantic search results are cached per query.
-  \item \textbf{Materialized views for analytics.} The five \texttt{mv\_*} views pre-aggregate
-        the data so neither the backend nor BI tools have to scan raw rows for every chart.
-  \item \textbf{Decoupled analytical path.} Power BI does \emph{not} query the operational
-        Supabase project directly. Instead:
+  \item \textbf{Sélection de champs plutôt que \texttt{SELECT *}.} Chaque dépôt liste explicitement les colonnes dont il a besoin. Les colonnes vectorielles sont exclues des réponses de liste pour éviter de transférer inutilement des tableaux de 384 dimensions.
+  \item \textbf{Classement par similarité côté serveur.} Le classement vectoriel s'effectue à l'intérieur de PostgreSQL via les RPCs \texttt{match\_job\_offers} et \texttt{semantic\_search\_jobs}, de sorte que le backend ne reçoit qu'une liste ordonnée de paires \texttt{(id, score)}.
+  \item \textbf{Pagination par défaut.} Tous les endpoints de liste sont paginés ; la taille maximale de page est bornée.
+  \item \textbf{Cache Redis} des endpoints à forte lecture. Les recommandations sont mises en cache par candidat avec un TTL court ; les résultats de recherche sémantique sont mis en cache par requête.
+  \item \textbf{Vues matérialisées pour l'analytique.} Les cinq vues \texttt{mv\_*} pré-agrègent les données afin que ni le backend ni les outils BI n'aient à scanner les lignes brutes pour chaque graphique.
+  \item \textbf{Chemin analytique découplé.} Power BI ne requête \emph{pas} directement le projet Supabase opérationnel. En remplacement :
         \begin{itemize}
-          \item The Gold layer is mirrored to a \textbf{local PostgreSQL} snapshot
-                (\texttt{scripts/migrate\_supabase\_to\_local.ps1}).
-          \item Or the materialized views are exported to CSV
-                (\texttt{powerbi/export\_to\_csv.py}).
-          \item Power BI connects to either of those, keeping analytical egress at zero.
+          \item La couche Gold est mirrorée vers un \textbf{snapshot PostgreSQL local} (\texttt{scripts/migrate\_supabase\_to\_local.ps1}).
+          \item Ou les vues matérialisées sont exportées en CSV (\texttt{powerbi/export\_to\_csv.py}).
+          \item Power BI se connecte à l'une ou l'autre source, maintenant l'egress analytique à zéro.
         \end{itemize}
 \end{enumerate}
 
-\placeholderfig{quota-strategy}{Two-path deployment: the operational path (frontend $\rightarrow$ backend $\rightarrow$ Supabase) is kept strictly separate from the analytical path (Gold $\rightarrow$ local PostgreSQL / CSV $\rightarrow$ Power BI).}{fig:quota}
-
-\begin{tcolorbox}[title=\textbf{Engineering takeaway}]
-The result is a deployment where the production-like operational database remains responsive
-\emph{even when} a demo or a dashboard refresh is happening in parallel --- a property that any
-real SaaS platform would have to engineer regardless of the underlying provider.
+\begin{tcolorbox}[title=\textbf{Enseignement d'ingénierie}]
+Le résultat est un déploiement où la base de données opérationnelle reste réactive \emph{même lorsqu'} une démonstration ou un rafraîchissement de tableau de bord s'exécute en parallèle --- une propriété que toute vraie plateforme SaaS devrait ingénier indépendamment du fournisseur sous-jacent.
 \end{tcolorbox}

@@ -1,75 +1,64 @@
-\chapter{Backend Architecture}
+﻿\chapter{Architecture Backend}
 \label{ch:backend}
 
-The backend lives under \texttt{api/} and is built on \textbf{FastAPI 0.111 / Pydantic v2 /
-Uvicorn}~\cite{fastapi}. It enforces a strict four-layer separation:
+Le backend réside sous \texttt{api/} et est construit sur \textbf{FastAPI 0.111 / Pydantic v2 / Uvicorn}~\cite{fastapi}. Il applique une séparation stricte en quatre couches :
 
 \begin{center}
-\textit{Routers (HTTP) $\rightarrow$ Services (business logic) $\rightarrow$ Repositories (data access) $\rightarrow$ Supabase}
+\textit{Routeurs (HTTP) $\rightarrow$ Services (logique métier) $\rightarrow$ Dépôts (accès aux données) $\rightarrow$ Supabase}
 \end{center}
 
-Routers parse requests and return Pydantic responses; they never touch the database. Services
-contain business logic, raise domain exceptions, and are stateless. Repositories are thin
-wrappers over the Supabase client and one repository owns exactly one table. This discipline
-keeps the code testable and the layers replaceable in isolation.
+Les routeurs analysent les requêtes et retournent des réponses Pydantic ; ils ne touchent jamais la base de données. Les services contiennent la logique métier, lèvent des exceptions de domaine et sont sans état. Les dépôts sont de fins adaptateurs autour du client Supabase, et chaque dépôt possède exactement une table. Cette discipline maintient le code testable et les couches remplaçables de manière isolée.
 
-\section{Routers}
+\section{Routeurs}
 
 \begin{table}[H]
 \centering
-\caption{REST API routers under \texttt{/api/v1}.}
+\caption{Routeurs de l'API REST sous \texttt{/api/v1}.}
 \label{tab:routers}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{Router} & \textbf{Path} & \textbf{Responsibilities} \\
+\textbf{Routeur} & \textbf{Chemin} & \textbf{Responsabilités} \\
 \midrule
-\texttt{health.py}          & \texttt{/health}           & Liveness probe. \\
-\texttt{auth.py}            & \texttt{/auth/\{register,login,me\}} & Account creation, login (JWT), current user. \\
-\texttt{jobs.py}            & \texttt{/jobs}, \texttt{/jobs/\{id\}}, \texttt{/jobs/\{id\}/save} & Paginated listing, detail, save / unsave. \\
-\texttt{candidates.py}      & \texttt{/candidates/profile}, \texttt{/candidates/cv} & Profile CRUD and CV upload (multipart). \\
-\texttt{recommendations.py} & \texttt{/recommendations}, \texttt{/candidates/\{id\}/skill-gap} & Personalized recs and skill-gap. \\
-\texttt{search.py}          & \texttt{/search?q=...}     & Semantic free-text search. \\
-\texttt{admin.py}           & \texttt{/admin/*}          & Admin endpoints (partially wired). \\
+\texttt{health.py}          & \texttt{/health}                             & Sonde de disponibilité. \\
+\texttt{auth.py}            & \texttt{/auth/\{register,login,me\}}         & Création de compte, connexion (JWT), utilisateur courant. \\
+\texttt{jobs.py}            & \texttt{/jobs}, \texttt{/jobs/\{id\}}, \texttt{/jobs/\{id\}/save} & Liste paginée, détail, sauvegarde / annulation. \\
+\texttt{candidates.py}      & \texttt{/candidates/profile}, \texttt{/candidates/cv} & CRUD profil et téléversement CV (multipart). \\
+\texttt{recommendations.py} & \texttt{/recommendations}, \texttt{/candidates/\{id\}/skill-gap} & Recommandations personnalisées et lacunes compétences. \\
+\texttt{search.py}          & \texttt{/search?q=...}                       & Recherche sémantique en texte libre. \\
+\texttt{admin.py}           & \texttt{/admin/*}                            & Endpoints admin (partiellement câblés). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-All list endpoints support \texttt{page} and \texttt{per\_page} parameters and return a
-\texttt{PaginatedResponse[T]} envelope. POST endpoints that create resources return
-\texttt{201 Created}. Errors are normalized to
-\texttt{\{"detail": "...", "code": "ERROR\_CODE"\}} by a global exception handler.
+Tous les endpoints de liste supportent les paramètres \texttt{page} et \texttt{per\_page} et retournent une enveloppe \texttt{PaginatedResponse[T]}. Les endpoints POST de création retournent \texttt{201 Created}. Les erreurs sont normalisées au format \texttt{\{"detail": "...", "code": "ERROR\_CODE"\}} par un gestionnaire d'exceptions global.
 
 \section{Services}
 
-The service layer is intentionally thin but covers all the platform's business logic:
+La couche service est intentionnellement légère mais couvre l'ensemble de la logique métier de la plateforme :
 
 \begin{itemize}
-  \item \texttt{auth\_service.py} --- registration, login, \texttt{passlib[bcrypt]} hashing,
-        JWT (HS256, 60-min TTL by default).
-  \item \texttt{job\_service.py} --- listing, save/unsave, detail.
-  \item \texttt{candidate\_service.py} --- profile CRUD, CV upload, candidate-embedding
-        regeneration after meaningful changes.
-  \item \texttt{recommendation\_service.py} --- Redis lookup, vector RPC call, scoring,
-        explanation, \texttt{recommendation\_history} logging.
-  \item \texttt{search\_service.py} --- query embedding + \texttt{semantic\_search\_jobs} RPC.
-  \item \texttt{skill\_gap\_service.py} --- aggregation of demanded skills across the
-        candidate's nearest jobs.
-  \item \texttt{redis\_service.py} --- typed wrapper over \texttt{redis-py}.
+  \item \texttt{auth\_service.py} --- inscription, connexion, hachage \texttt{passlib[bcrypt]}, JWT (HS256, TTL de 60 minutes par défaut).
+  \item \texttt{job\_service.py} --- liste, sauvegarde/annulation, détail.
+  \item \texttt{candidate\_service.py} --- CRUD profil, téléversement CV, régénération de l'embedding candidat après modifications significatives.
+  \item \texttt{recommendation\_service.py} --- lecture Redis, appel RPC vectoriel, scoring, explication, journalisation dans \texttt{recommendation\_history}.
+  \item \texttt{search\_service.py} --- embedding de la requête + RPC \texttt{semantic\_search\_jobs}.
+  \item \texttt{skill\_gap\_service.py} --- agrégation des compétences demandées parmi les offres les plus proches du candidat.
+  \item \texttt{redis\_service.py} --- adaptateur typé autour de \texttt{redis-py}.
 \end{itemize}
 
-\section{Repositories}
+\section{Dépôts}
 
-One repository per table, returning domain objects or dictionaries --- never \texttt{HTTPException}.
+Un dépôt par table, retournant des objets de domaine ou des dictionnaires --- jamais de \texttt{HTTPException}.
 
 \begin{table}[H]
 \centering
-\caption{Repositories and the tables they own.}
+\caption{Dépôts et tables associées.}
 \label{tab:repos}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{Repository} & \textbf{Backing table(s)} \\
+\textbf{Dépôt} & \textbf{Table(s) associée(s)} \\
 \midrule
 \texttt{user\_repository.py}        & \texttt{users} \\
 \texttt{candidate\_repository.py}   & \texttt{candidate\_profiles} \\
@@ -80,24 +69,15 @@ One repository per table, returning domain objects or dictionaries --- never \te
 \end{tabularx}
 \end{table}
 
-\section{Cross-Cutting Concerns}
+\section{Préoccupations Transversales}
 
 \begin{itemize}
-  \item \textbf{Configuration.} Pydantic \texttt{BaseSettings} accessed via
-        \texttt{get\_settings()} with \texttt{@lru\_cache}. Secrets and URLs come from
-        environment variables; nothing is hardcoded.
-  \item \textbf{Security.} Password hashing and JWT helpers centralised in
-        \texttt{api/core/security.py}; routes guarded with \texttt{Depends(get\_current\_user)}
-        and \texttt{Depends(require\_role("admin"))}.
-  \item \textbf{Middleware.} Request-ID injection, per-IP rate limiting (default
-        $100/60s$), restricted CORS, structured logging.
-  \item \textbf{Error handling.} \texttt{AppError} hierarchy in
-        \texttt{api/core/exceptions.py}, translated by a single global handler to HTTP
-        responses with stable error codes.
+  \item \textbf{Configuration.} Pydantic \texttt{BaseSettings} accessible via \texttt{get\_settings()} avec \texttt{@lru\_cache}. Les secrets et URL proviennent de variables d'environnement ; rien n'est codé en dur.
+  \item \textbf{Sécurité.} Hachage des mots de passe et helpers JWT centralisés dans \texttt{api/core/security.py} ; routes protégées par \texttt{Depends(get\_current\_user)} et \texttt{Depends(require\_role("admin"))}.
+  \item \textbf{Middleware.} Injection d'identifiant de requête, limitation de débit par IP (défaut $100/60s$), CORS restrictif, journalisation structurée.
+  \item \textbf{Gestion des erreurs.} Hiérarchie \texttt{AppError} dans \texttt{api/core/exceptions.py}, traduite par un gestionnaire global en réponses HTTP avec des codes d'erreur stables.
 \end{itemize}
 
-\placeholderfig{api-swagger}{Auto-generated OpenAPI documentation served by FastAPI at \texttt{/docs}, showing the versioned \texttt{/api/v1} surface.}{fig:swagger}
+\placeholderfig{api-swagger}{Documentation OpenAPI auto-générée par FastAPI sur \texttt{/docs}, exposant la surface versionnée \texttt{/api/v1}.}{fig:swagger}
 
-Figure~\ref{fig:swagger} shows the OpenAPI documentation that FastAPI generates automatically
-from the Pydantic models and route signatures --- a useful artefact both for frontend
-development and for academic demonstration.
+La figure~\ref{fig:swagger} présente la documentation OpenAPI que FastAPI génère automatiquement à partir des modèles Pydantic et des signatures de routes --- un artefact utile tant pour le développement frontend que pour la démonstration académique.

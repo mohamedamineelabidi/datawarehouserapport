@@ -1,82 +1,82 @@
-\chapter{Frontend Architecture}
+﻿\chapter{Architecture Frontend}
 \label{ch:frontend}
 
-The frontend lives under \texttt{frontend/} and is a \textbf{React 18 + TypeScript (strict) +
-Vite} single-page application~\cite{react}. It is intentionally a thin client: it owns no
-business rules, only presentation, navigation, and ephemeral UI state.
+Le frontend réside sous \texttt{frontend/} et constitue une application monopage (SPA) \textbf{React 18 + TypeScript (strict) + Vite}~\cite{react}. Il est intentionnellement un client léger : il ne détient aucune règle métier, uniquement la présentation, la navigation et l'état de l'interface éphémère.
 
 \section{Pages}
 
 \begin{table}[H]
 \centering
-\caption{Pages exposed by the SPA.}
+\caption{Pages exposées par la SPA.}
 \label{tab:pages}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{Page} & \textbf{Route} & \textbf{State} \\
+\textbf{Page} & \textbf{Route} & \textbf{État} \\
 \midrule
-Landing          & \texttt{/}                & Public marketing page. \\
-Register         & \texttt{/register}        & Public form. \\
-Login            & \texttt{/login}           & Public form; sets JWT in Zustand. \\
-Dashboard        & \texttt{/dashboard}       & KPI cards with animated counters. \\
-Job Search       & \texttt{/jobs}            & Paginated listing, filters, debounced search. \\
-Job Detail       & \texttt{/jobs/:id}        & Single offer, save action. \\
-Recommendations  & \texttt{/recommendations} & Score ring, matched / missing skills. \\
-Skill Gap        & \texttt{/skill-gap}       & Ranked missing skills with priority. \\
-Profile          & \texttt{/profile}         & Profile CRUD + CV upload. \\
-Saved Jobs       & \texttt{/saved-jobs}      & Saved offers list. \\
-Admin            & \texttt{/admin/*}         & Scaffolded; partial live-data wiring. \\
+Accueil            & \texttt{/}                & Page marketing publique. \\
+Inscription        & \texttt{/register}        & Formulaire public. \\
+Connexion          & \texttt{/login}           & Formulaire public ; stocke le JWT dans Zustand. \\
+Tableau de bord    & \texttt{/dashboard}       & Cartes KPI avec compteurs animés. \\
+Recherche d'offres & \texttt{/jobs}            & Liste paginée, filtres, recherche avec délai. \\
+Détail offre       & \texttt{/jobs/:id}        & Offre unique, action de sauvegarde. \\
+Recommandations    & \texttt{/recommendations} & Anneau de score, compétences correspondantes / manquantes. \\
+Lacunes compétences & \texttt{/skill-gap}      & Compétences manquantes classées par priorité. \\
+Profil             & \texttt{/profile}         & CRUD profil + téléversement CV. \\
+Offres sauvegardées & \texttt{/saved-jobs}     & Liste des offres sauvegardées. \\
+Admin              & \texttt{/admin/*}         & Structuré ; câblage partiel aux données en direct. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\placeholderfig{dashboard}{Candidate Dashboard with KPI cards (animated counters) summarising profile coverage, saved jobs, and recommendations.}{fig:dashboard}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.55\textheight, keepaspectratio]{dashboard}
+  \caption{Tableau de bord candidat avec cartes KPI (compteurs animés) résumant la couverture du profil, les offres sauvegardées et les recommandations.}
+  \label{fig:dashboard}
+  \vspace{0.3cm}
+\end{figure}
 
-\placeholderfig{job-search}{Job Search page with debounced search, filter panel (contract, location, seniority), and paginated job cards.}{fig:jobsearch}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.55\textheight, keepaspectratio]{job-search}
+  \caption{Page de recherche d'offres avec recherche à délai, panneau de filtres (contrat, localisation, séniorité) et cartes d'offres paginées.}
+  \label{fig:jobsearch}
+  \vspace{0.3cm}
+\end{figure}
 
-\section{Components, Hooks, Stores}
-
-\begin{itemize}
-  \item \textbf{Components} (\texttt{frontend/src/components/}): \texttt{JobCard},
-        \texttt{MatchScore}, \texttt{SkillBadge}, \texttt{FilterPanel}, \texttt{SearchBar},
-        \texttt{Pagination}, \texttt{PageSkeleton}, \texttt{EmptyState}, \texttt{ErrorBoundary},
-        \texttt{ProtectedRoute}, \texttt{AdminRoute}, plus Shadcn UI primitives.
-  \item \textbf{Hooks} --- one hook per domain operation, all using \textbf{TanStack Query}:
-        \texttt{useJobs}, \texttt{useJob}, \texttt{useSaveJob}, \texttt{useUnsaveJob},
-        \texttt{useRecommendations}, \texttt{useSkillGap}, \texttt{useSavedJobs},
-        \texttt{useSemanticSearch}, \texttt{useAuth}, \texttt{useDebounce}, \texttt{useCountUp}.
-        Query keys are stable: \texttt{["jobs", filters]}, \texttt{["job", id]}, etc.
-  \item \textbf{Stores} with \textbf{Zustand}: \texttt{auth.store} (token, user, hydration
-        from \texttt{localStorage}), \texttt{theme.store} (light/dark),
-        \texttt{filters.store} (job-search filter state).
-  \item \textbf{Services}: a single \texttt{api-client.ts} injects the JWT, normalizes errors,
-        and handles \texttt{401} $\rightarrow$ logout. Per-domain modules (\texttt{auth},
-        \texttt{jobs}, \texttt{candidates}, \texttt{recommendations}) call it.
-\end{itemize}
-
-\section{UI and UX Choices}
+\section{Composants, Hooks, Stores}
 
 \begin{itemize}
-  \item \textbf{Tailwind CSS} as the only styling system, with the \texttt{dark:} variant
-        backed by the Zustand theme store.
-  \item \textbf{Shadcn UI} for accessible Radix-based primitives, avoiding the cost of a
-        custom component library.
-  \item \textbf{Framer Motion} for page-level transitions and animated KPI counters.
-  \item \textbf{Sonner} toasts for non-blocking notifications.
-  \item Every page handles three explicit states --- \emph{loading}, \emph{error},
-        \emph{empty} --- consistently across the codebase.
+  \item \textbf{Composants} (\texttt{frontend/src/components/}) : \texttt{JobCard}, \texttt{MatchScore}, \texttt{SkillBadge}, \texttt{FilterPanel}, \texttt{SearchBar}, \texttt{Pagination}, \texttt{PageSkeleton}, \texttt{EmptyState}, \texttt{ErrorBoundary}, \texttt{ProtectedRoute}, \texttt{AdminRoute}, ainsi que les primitives Shadcn UI.
+  \item \textbf{Hooks} --- un hook par opération de domaine, tous utilisant \textbf{TanStack Query} : \texttt{useJobs}, \texttt{useJob}, \texttt{useSaveJob}, \texttt{useUnsaveJob}, \texttt{useRecommendations}, \texttt{useSkillGap}, \texttt{useSavedJobs}, \texttt{useSemanticSearch}, \texttt{useAuth}, \texttt{useDebounce}, \texttt{useCountUp}. Les clés de requête sont stables : \texttt{["jobs", filters]}, \texttt{["job", id]}, etc.
+  \item \textbf{Stores} avec \textbf{Zustand} : \texttt{auth.store} (token, utilisateur, hydratation depuis \texttt{localStorage}), \texttt{theme.store} (clair/sombre), \texttt{filters.store} (état des filtres de recherche d'offres).
+  \item \textbf{Services} : un unique \texttt{api-client.ts} injecte le JWT, normalise les erreurs et gère le \texttt{401} $\rightarrow$ déconnexion. Des modules par domaine (\texttt{auth}, \texttt{jobs}, \texttt{candidates}, \texttt{recommendations}) l'appellent.
 \end{itemize}
 
-\placeholderfig{recommendations}{Personalized recommendations page: a ranked list of offers with a circular match-score, the matched and missing skills, and a per-card score breakdown.}{fig:recs}
+\section{Choix UI et UX}
 
-The Recommendations page (Figure~\ref{fig:recs}) is the visual centrepiece of the product. It
-displays the explainable score breakdown produced by the matching engine described in
-Chapter~\ref{ch:ai}.
+\begin{itemize}
+  \item \textbf{Tailwind CSS} comme seul système de style, avec la variante \texttt{dark:} pilotée par le store de thème Zustand.
+  \item \textbf{Shadcn UI} pour les primitives accessibles basées sur Radix, évitant le coût d'une bibliothèque de composants personnalisée.
+  \item \textbf{Framer Motion} pour les transitions de page et les compteurs KPI animés.
+  \item \textbf{Sonner} pour les notifications non bloquantes (toasts).
+  \item Chaque page gère explicitement trois états --- \emph{chargement}, \emph{erreur}, \emph{vide} --- de manière cohérente dans toute la base de code.
+\end{itemize}
 
-\section{Data Contract}
+\begin{figure}[H]
+  \centering
+  \vspace{0.2cm}
+  \includegraphics[width=\textwidth, height=0.60\textheight, keepaspectratio]{recommendations}
+  \caption{Page de recommandations personnalisées : liste classée d'offres avec score de correspondance circulaire, compétences correspondantes et manquantes, et détail du score par carte.}
+  \label{fig:recs}
+  \vspace{0.3cm}
+\end{figure}
 
-All API calls are typed against interfaces declared in \texttt{frontend/src/types/index.ts}
-(\texttt{Job}, \texttt{CandidateProfile}, \texttt{Recommendation},
-\texttt{PaginatedResponse<T>}, \ldots). The strict TypeScript configuration prevents
-\texttt{any} from leaking out of the API boundary, making cross-stack refactors tractable.
+La page Recommandations (figure~\ref{fig:recs}) est la vitrine visuelle du produit. Elle affiche le détail de score explicable produit par le moteur de mise en correspondance décrit au chapitre~\ref{ch:ai}.
+
+\section{Contrat de Données}
+
+Tous les appels API sont typés contre des interfaces déclarées dans \texttt{frontend/src/types/index.ts} (\texttt{Job}, \texttt{CandidateProfile}, \texttt{Recommendation}, \texttt{PaginatedResponse<T>}, \ldots). La configuration TypeScript strict empêche \texttt{any} de s'échapper de la frontière API, rendant les refactorisations inter-stack praticables.

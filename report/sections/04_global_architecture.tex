@@ -1,63 +1,57 @@
-\chapter{Global Architecture}
+﻿\chapter{Architecture Globale}
 \label{ch:globalarch}
 
-\section{Architectural Style}
+\section{Style Architectural}
 
-Job Intelligent is implemented as a \textbf{modular monolith}, in which clearly bounded modules
-communicate either through in-process imports (AI services consumed by the backend) or through
-the database (ETL writes, backend reads). There is no inter-service network call inside the
-platform, which keeps operational complexity low while preserving clean module boundaries.
+Job Intelligent est implémenté comme un \textbf{monolithe modulaire} dans lequel des modules clairement délimités communiquent soit par imports en cours de processus (services IA consommés par le backend), soit via la base de données (l'ETL écrit, le backend lit). Il n'y a aucun appel réseau inter-services à l'intérieur de la plateforme, ce qui maintient la complexité opérationnelle faible tout en préservant des frontières de modules nettes.
 
-\placeholderfig{global-architecture}{Global architecture of Job Intelligent: ingestion sources, ETL orchestration with Airflow, Supabase/PostgreSQL with pgvector, FastAPI backend, React SPA, Redis cache, and the analytical path feeding Power BI.}{fig:globalarch}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, height=0.78\textheight, keepaspectratio]{global-architecture}
+  \vspace{0.3cm}
+  \caption[Architecture globale de Job Intelligent]{\textbf{Architecture globale de Job Intelligent} ---
+    sources d'ingestion multiples (APIs publiques et scrapers), orchestration ETL avec Apache Airflow,
+    stockage unifié Supabase\,/\,PostgreSQL avec \texttt{pgvector}, backend FastAPI, SPA React,
+    cache Redis, et chemin analytique dédié alimentant Power BI via la couche Gold.}
+  \label{fig:globalarch}
+\end{figure}
 
-Figure~\ref{fig:globalarch} shows the end-to-end data flow. Three properties of this
-architecture are worth highlighting:
+La figure~\ref{fig:globalarch} illustre le flux de données de bout en bout. Trois propriétés de cette architecture méritent d'être soulignées :
 
 \begin{enumerate}
-  \item \textbf{The database is the single source of truth.} Redis is strictly a cache;
-        every cached value can be rebuilt from the database. The frontend never touches the
-        database directly.
-  \item \textbf{AI services are imported as a library}, not exposed as a separate API. This
-        avoids the operational overhead of an additional service while keeping AI logic
-        isolated in its own Python package (\texttt{ai\_services/}).
-  \item \textbf{The analytical path is intentionally separated} from the operational path.
-        Power BI consumes either a local PostgreSQL snapshot or CSV exports of the Gold layer,
-        never the live Supabase project, so analytical refreshes do not impact application
-        latency or egress.
+  \item \textbf{La base de données est la source de vérité unique.} Redis est strictement un cache ; toute valeur mise en cache peut être reconstruite depuis la base de données. Le frontend ne touche jamais directement la base de données.
+  \item \textbf{Les services IA sont importés comme une bibliothèque}, et non exposés comme une API distincte. Cela évite la charge opérationnelle d'un service supplémentaire tout en maintenant la logique IA isolée dans son propre package Python (\texttt{ai\_services/}).
+  \item \textbf{Le chemin analytique est intentionnellement séparé} du chemin opérationnel. Power BI consomme soit un snapshot PostgreSQL local, soit des exports CSV de la couche Gold --- jamais le projet Supabase en production --- de sorte que les rafraîchissements analytiques n'impactent ni la latence applicative ni l'egress.
 \end{enumerate}
 
-\section{Logical Layers}
+\section{Couches Logiques}
 
-Table~\ref{tab:layers} maps each logical layer to its responsibility and the main technologies
-involved.
+Le tableau~\ref{tab:layers} associe chaque couche logique à sa responsabilité et aux principales technologies impliquées.
 
 \begin{table}[H]
 \centering
-\caption{Logical layers and main technologies.}
+\caption{Couches logiques et principales technologies.}
 \label{tab:layers}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{lXl}
 \toprule
-\textbf{Layer} & \textbf{Responsibility} & \textbf{Stack} \\
+\textbf{Couche} & \textbf{Responsabilité} & \textbf{Stack} \\
 \midrule
-Sources         & External job APIs and HTML sources                   & Adzuna, JSearch, France Travail, Rekrute, Emploi.ma \\
-Ingestion       & Normalize sources to a shared \texttt{JobItem}        & Python clients, Scrapy spiders \\
-Orchestration   & Schedule, retry, observe                              & Apache Airflow (LocalExecutor)~\cite{airflow} \\
-Data warehouse  & Bronze / Silver / Gold + analytics views             & PostgreSQL 15, \texttt{pgvector}~\cite{pgvector} \\
-AI services     & Embeddings, scoring, explanation, CV parsing          & Sentence-BERT, spaCy~\cite{sbert,spacy} \\
-Backend         & REST API \texttt{/api/v1} (router/service/repository) & FastAPI, Pydantic v2~\cite{fastapi} \\
-Cache           & Hot-read caching for recommendations / search         & Redis 7 \\
-Frontend        & Candidate-facing SPA                                  & React 18 + TypeScript + Vite~\cite{react} \\
-BI / Analytics  & Semantic model + dashboards                           & Power BI Desktop / Service~\cite{powerbi} \\
+Sources         & APIs externes et sources HTML                          & Adzuna, JSearch, France Travail, Rekrute, Emploi.ma \\
+Ingestion       & Normalisation des sources vers un \texttt{JobItem} commun & Clients Python, spiders Scrapy \\
+Orchestration   & Planification, reprises, observation                  & Apache Airflow (LocalExecutor)~\cite{airflow} \\
+Data Warehouse  & Bronze / Silver / Gold + vues analytiques             & PostgreSQL 15, \texttt{pgvector}~\cite{pgvector} \\
+Services IA     & Embeddings, scoring, explication, analyse de CV       & Sentence-BERT, spaCy~\cite{sbert,spacy} \\
+Backend         & API REST \texttt{/api/v1} (routeur/service/dépôt)    & FastAPI, Pydantic v2~\cite{fastapi} \\
+Cache           & Mise en cache des lectures chaudes (recommandations, recherche) & Redis 7 \\
+Frontend        & SPA à destination des candidats                       & React 18 + TypeScript + Vite~\cite{react} \\
+BI / Analytique & Modèle sémantique + tableaux de bord                  & Power BI Desktop / Service~\cite{powerbi} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Component View}
+\section{Vue Composants}
 
-\placeholderfig{component-diagram}{Component-level view: routers depend on services, services depend on repositories, repositories on Supabase. The AI services module is imported by services. ETL writes to Bronze/Silver/Gold; backend reads from Silver/Gold and the materialized views.}{fig:components}
+\placeholderfig{component-diagram}{Vue composants : les routeurs dépendent des services, les services des dépôts, les dépôts de Supabase. Le module de services IA est importé par les services. L'ETL écrit en Bronze/Silver/Gold ; le backend lit depuis Silver/Gold et les vues matérialisées.}{fig:components}
 
-The component view in Figure~\ref{fig:components} makes the boundary discipline explicit:
-routers never query the database, services know nothing about HTTP, and repositories never
-raise HTTP exceptions. This is the discipline that allows each layer to be tested ---
-and replaced --- in isolation.
+La vue composants de la figure~\ref{fig:components} rend explicite la discipline de frontières : les routeurs ne requêtent jamais la base de données, les services ne connaissent rien du protocole HTTP, et les dépôts ne lèvent jamais d'exceptions HTTP. C'est cette discipline qui permet à chaque couche d'être testée --- et remplacée --- de manière isolée.

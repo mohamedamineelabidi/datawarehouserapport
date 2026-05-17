@@ -1,29 +1,14 @@
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
+﻿\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
 
-\textbf{Job Intelligent} is an AI-powered SaaS platform dedicated to the data-jobs market. It centralizes
-offers from public job APIs (Adzuna, JSearch, France Travail) and complementary Scrapy spiders
-(Rekrute, Emploi.ma), normalizes them through a strict \emph{Bronze\,$\rightarrow$\,Silver\,$\rightarrow$\,Gold}
-medallion data architecture, and produces analytical, matching-ready datasets enriched with
-sentence-level embeddings.
+\textbf{Job Intelligent} est une plateforme SaaS propulsée par l'intelligence artificielle, dédiée au marché des emplois dans le domaine de la donnée. Elle centralise les offres issues d'APIs publiques (Adzuna, JSearch, France Travail) et de scrapers complémentaires (Rekrute, Emploi.ma), les normalise à travers une architecture de données médaillon en trois niveaux \emph{Bronze\,$\rightarrow$\,Silver\,$\rightarrow$\,Gold}, et produit des jeux de données analytiques prêts à la mise en correspondance, enrichis d'embeddings sémantiques au niveau de la phrase.
 
-The platform is implemented as a modular monolith built on \textbf{Supabase / PostgreSQL 15} with
-the \texttt{pgvector} extension, a \textbf{FastAPI} backend, a \textbf{React + TypeScript} single-page
-application, an \textbf{Apache Airflow} ETL orchestrator, and a \textbf{Power BI} analytical layer.
-Semantic similarity is computed entirely inside the database using HNSW indexes on 384-dimensional
-\textbf{Sentence-BERT} embeddings, and a four-signal scoring engine (skills, embedding,
-seniority, location) produces explainable recommendations together with a personalized
-\emph{skill-gap} analysis.
+La plateforme est implémentée comme un monolithe modulaire reposant sur \textbf{Supabase / PostgreSQL 15} avec l'extension \texttt{pgvector}, un backend \textbf{FastAPI}, une application monopage \textbf{React + TypeScript}, un orchestrateur ETL \textbf{Apache Airflow}, et une couche analytique \textbf{Power BI}. La similarité sémantique est calculée directement en base de données via des index HNSW sur des embeddings \textbf{Sentence-BERT} de 384 dimensions. Un moteur de scoring à quatre signaux (compétences, embedding, séniorité, localisation) génère des recommandations explicables accompagnées d'une analyse personnalisée des \emph{lacunes en compétences}.
 
-This report documents the engineering decisions behind the platform: the medallion data model,
-the source-agnostic ingestion contract, the vector-search strategy, the layered backend, the
-typed frontend, the BI semantic model, and the cost-control strategy used to keep operational
-and analytical workloads on separate paths within the Supabase free tier. The contribution lies
-not in any individual component but in their \emph{disciplined integration} into a reproducible,
-explainable, and academically defensible artefact.
+Ce rapport documente les décisions d'ingénierie qui sous-tendent la plateforme : le modèle de données médaillon, le contrat d'ingestion agnostique à la source, la stratégie de recherche vectorielle, le backend en couches, le frontend typé, le modèle sémantique BI, et la stratégie de maîtrise des coûts permettant de maintenir les flux opérationnels et analytiques sur des chemins séparés au sein du plan gratuit de Supabase. La contribution réside non pas dans un composant isolé, mais dans leur \emph{intégration disciplinée} au sein d'un artefact reproductible, explicable et défendable sur le plan académique.
 
 \vspace{0.5cm}
-\noindent\textbf{Keywords:} Data Warehouse, Medallion Architecture, ETL, NLP, Sentence Embeddings,
-pgvector, Semantic Search, Recommendation Systems, FastAPI, React, Power BI, Supabase, Airflow.
+\noindent\textbf{Mots-clés :} Data Warehouse, Architecture Médaillon, ETL, NLP, Embeddings de phrases,
+pgvector, Recherche sémantique, Systèmes de recommandation, FastAPI, React, Power BI, Supabase, Airflow.
 
 \cleardoublepage

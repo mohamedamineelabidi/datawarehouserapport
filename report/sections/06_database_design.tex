@@ -1,106 +1,85 @@
-\chapter{Database Design}
+﻿\chapter{Conception de la Base de Données}
 \label{ch:db}
 
-The schema is defined in nine numbered SQL migration files under \texttt{sql/}. They are
-idempotent (\texttt{CREATE TABLE IF NOT EXISTS}, \texttt{ON CONFLICT DO NOTHING}) so that the
-project can be set up from scratch by replaying them in order.
+Le schéma est défini dans neuf fichiers de migration SQL numérotés sous \texttt{sql/}. Ils sont idempotents (\texttt{CREATE TABLE IF NOT EXISTS}, \texttt{ON CONFLICT DO NOTHING}), de sorte que le projet peut être initialisé depuis zéro en les rejouant dans l'ordre.
 
-\section{Logical Groups}
+\section{Groupes Logiques}
 
 \begin{table}[H]
 \centering
-\caption{Logical groups of tables in the schema.}
+\caption{Groupes logiques de tables du schéma.}
 \label{tab:dbgroups}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lXX}
 \toprule
-\textbf{Group} & \textbf{Tables} & \textbf{Purpose} \\
+\textbf{Groupe} & \textbf{Tables} & \textbf{Rôle} \\
 \midrule
-Sources \& ingestion log & \texttt{sources}, \texttt{scraping\_logs} & Source registry and per-run technical log. \\
-Bronze                   & \texttt{raw\_job\_offers} & Immutable raw ingestion. \\
-Silver                   & \texttt{job\_offers} & Validated, normalized offers. \\
-Gold                     & \texttt{dw\_job\_offers} & Embeddings, seniority, tech stack, demand score. \\
-Identity \& profile      & \texttt{users}, \texttt{candidate\_profiles}, \texttt{cv\_documents} & Authentication and candidate domain. \\
-Product features         & \texttt{saved\_jobs}, \texttt{applications} & Save / track per candidate. \\
-AI feedback              & \texttt{recommendation\_history} & Every recommendation event logged. \\
-Observability            & \texttt{pipeline\_runs} & Per-stage, per-DAG-run telemetry. \\
+Sources \& journal d'ingestion & \texttt{sources}, \texttt{scraping\_logs} & Registre des sources et journal technique par exécution. \\
+Bronze                         & \texttt{raw\_job\_offers} & Ingestion brute immuable. \\
+Silver                         & \texttt{job\_offers} & Offres validées et normalisées. \\
+Gold                           & \texttt{dw\_job\_offers} & Embeddings, séniorité, stack technique, score de demande. \\
+Identité \& profil             & \texttt{users}, \texttt{candidate\_profiles}, \texttt{cv\_documents} & Authentification et domaine candidat. \\
+Fonctionnalités produit        & \texttt{saved\_jobs}, \texttt{applications} & Sauvegarde et suivi par candidat. \\
+Retour IA                      & \texttt{recommendation\_history} & Chaque événement de recommandation est enregistré. \\
+Observabilité                  & \texttt{pipeline\_runs} & Télémétrie par étape et par exécution DAG. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Entity-Relationship Diagram}
+\section{Vues Matérialisées et Fonctions RPC}
 
-\placeholderfig{erd}{Entity-Relationship Diagram of the operational schema, showing the Bronze/Silver/Gold tables, the candidate domain (users, profiles, CVs), product features (saved jobs), recommendation history, and pipeline observability.}{fig:erd}
-
-The ERD in Figure~\ref{fig:erd} shows the relationships among the tables. The Bronze, Silver
-and Gold tiers form a directed chain; the candidate domain is connected to the Gold layer
-through \texttt{recommendation\_history}; and \texttt{pipeline\_runs} is intentionally isolated
-to act as an append-only observability log.
-
-\placeholderfig{supabase-tables}{Supabase Studio view of the project tables: a screenshot showing the list of tables, columns, and indexes (including the HNSW index on \texttt{dw\_job\_offers.embedding}).}{fig:supabase}
-
-The screenshot in Figure~\ref{fig:supabase} illustrates the physical layout of the schema in
-Supabase Studio, including the indexes that support the analytical queries.
-
-\section{Materialized Views and RPC Functions}
-
-Five materialized views encapsulate the most-queried analytical aggregates and are refreshed
-by \texttt{refresh\_all\_analytics\_views()} at the end of each Airflow run.
+Cinq vues matérialisées encapsulent les agrégats analytiques les plus consultés et sont rafraîchies par \texttt{refresh\_all\_analytics\_views()} à la fin de chaque exécution Airflow.
 
 \begin{table}[H]
 \centering
-\caption{Analytical materialized views.}
+\caption{Vues matérialisées analytiques.}
 \label{tab:mv}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{lX}
 \toprule
-\textbf{View} & \textbf{Purpose} \\
+\textbf{Vue} & \textbf{Rôle} \\
 \midrule
-\texttt{mv\_offers\_by\_skill}    & Volume of offers per skill, per week. \\
-\texttt{mv\_salary\_by\_role}     & Salary ranges per normalized title and contract type. \\
-\texttt{mv\_offers\_by\_location} & Volume per city / region. \\
-\texttt{mv\_market\_trends}       & Volume over time per source. \\
-\texttt{mv\_top\_companies}       & Most active hiring companies. \\
+\texttt{mv\_offers\_by\_skill}    & Volume d'offres par compétence et par semaine. \\
+\texttt{mv\_salary\_by\_role}     & Fourchettes salariales par titre normalisé et type de contrat. \\
+\texttt{mv\_offers\_by\_location} & Volume par ville / région. \\
+\texttt{mv\_market\_trends}       & Volume dans le temps par source. \\
+\texttt{mv\_top\_companies}       & Entreprises recrutant le plus activement. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Two RPC functions implement vector search \emph{inside} the database:
+Deux fonctions RPC implémentent la recherche vectorielle \emph{directement} en base de données :
 
 \begin{itemize}
-  \item \texttt{match\_job\_offers(query\_embedding, match\_threshold, match\_count, filter\_contract, filter\_location)} --- used by the recommendation flow.
-  \item \texttt{semantic\_search\_jobs(\ldots)} --- used by \texttt{/api/v1/search}.
+  \item \texttt{match\_job\_offers(query\_embedding, match\_threshold, match\_count, filter\_contract, filter\_location)} --- utilisée par le flux de recommandation.
+  \item \texttt{semantic\_search\_jobs(\ldots)} --- utilisée par \texttt{/api/v1/search}.
 \end{itemize}
 
-Performing similarity ranking in SQL avoids transferring vectors out of the database, which is
-both faster and cheaper from an egress standpoint.
+Effectuer le classement par similarité en SQL évite de transférer les vecteurs hors de la base de données, ce qui est à la fois plus rapide et moins coûteux en termes d'egress.
 
-\section{Indexing Strategy}
+\section{Stratégie d'Indexation}
 
 \begin{table}[H]
 \centering
-\caption{Indexing strategy across the schema.}
+\caption{Stratégie d'indexation du schéma.}
 \label{tab:indexes}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{llX}
 \toprule
-\textbf{Index} & \textbf{Type} & \textbf{Rationale} \\
+\textbf{Index} & \textbf{Type} & \textbf{Justification} \\
 \midrule
-\texttt{idx\_raw\_offers\_unprocessed}    & Partial B-tree   & Cheap incremental Silver scans. \\
-\texttt{idx\_job\_offers\_source}         & B-tree           & Common filter (source). \\
-\texttt{idx\_job\_offers\_contract}       & B-tree           & Common filter (contract type). \\
-\texttt{idx\_job\_offers\_location}       & GIN (tsvector)   & Multilingual location text search. \\
-\texttt{idx\_job\_offers\_skills}         & GIN (text[])     & Array-overlap queries. \\
-\texttt{idx\_dw\_offers\_embedding}       & HNSW (cosine)    & Sub-second ANN on 384-d vectors. \\
-\texttt{idx\_dw\_offers\_seniority}       & B-tree           & Gold filter. \\
-\texttt{idx\_recommendations\_candidate}  & B-tree           & Per-candidate retrieval. \\
+\texttt{idx\_raw\_offers\_unprocessed}    & B-tree partiel   & Scans Silver incrémentaux à faible coût. \\
+\texttt{idx\_job\_offers\_source}         & B-tree           & Filtre courant (source). \\
+\texttt{idx\_job\_offers\_contract}       & B-tree           & Filtre courant (type de contrat). \\
+\texttt{idx\_job\_offers\_location}       & GIN (tsvector)   & Recherche textuelle de localisation multilingue. \\
+\texttt{idx\_job\_offers\_skills}         & GIN (text[])     & Requêtes de recouvrement de tableaux. \\
+\texttt{idx\_dw\_offers\_embedding}       & HNSW (cosinus)   & ANN sous-seconde sur vecteurs de 384 dimensions. \\
+\texttt{idx\_dw\_offers\_seniority}       & B-tree           & Filtre Gold. \\
+\texttt{idx\_recommendations\_candidate}  & B-tree           & Récupération par candidat. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Row-Level Security}
+\section{Sécurité au Niveau Ligne}
 
-Every table has Row Level Security enabled with an explicit \texttt{service\_role} policy. The
-backend connects with the Supabase service key and thereby bypasses RLS. Public-facing access
-to the database is intentionally not opened --- all reads and writes go through the FastAPI
-layer (see ADR-005 in Chapter~\ref{ch:adr}).
+Chaque table dispose de la sécurité au niveau ligne (Row Level Security) activée avec une politique \texttt{service\_role} explicite. Le backend se connecte avec la clé de service Supabase et contourne ainsi le RLS. L'accès public direct à la base de données est intentionnellement fermé --- toutes les lectures et écritures transitent par la couche FastAPI (voir ADR-005 au chapitre~\ref{ch:adr}).
